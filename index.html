@@ -165,9 +165,9 @@ footer a:hover{color:#fff}
 <section class="hero" id="top">
   <div class="wrap hero-grid">
     <div>
-      <span class="badge"><span class="dot"></span>开源 · PHP + MySQL · 单机可跑</span>
+      <span class="badge"><span class="dot"></span>开源 · PHP 7.4+ / MySQL · 虚拟主机可跑</span>
       <h1>一套能直接用的<br><em>微信式社交系统</em></h1>
-      <p class="lead">即时通讯、朋友圈、群聊、担保集市、钱包与 USDT 充值，全部在一个 PHP 程序里。不需要 Redis，不需要队列，不需要微服务，一台 1 核 1G 的机器就能撑起来。</p>
+      <p class="lead">私聊、朋友圈、群聊、担保集市、钱包与充值，全部在一个 PHP 程序里。不要 Redis、不要队列、不要 Composer、不要 SSH——<b>共享虚拟主机传上去就能跑</b>，1 核 1G 也够。</p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="#deploy">开始部署 →</a>
         <a class="btn btn-on-dark" href="https://lindonggg.bbroot.com/" target="_blank" rel="noopener">在线演示 ↗</a>
@@ -176,7 +176,7 @@ footer a:hover{color:#fff}
       <div class="hero-meta">
         <div><b>23</b><span>数据表</span></div>
         <div><b>0</b><span>外部依赖</span></div>
-        <div><b>PHP 7.3+</b><span>运行环境</span></div>
+        <div><b>PHP 7.4+</b><span>运行环境</span></div>
         <div><b>MIT</b><span>开源协议</span></div>
       </div>
     </div>
@@ -191,49 +191,49 @@ footer a:hover{color:#fff}
   <div class="wrap">
     <div class="sec-head">
       <div class="sec-tag">Features</div>
-      <h2>该有的都有，不该有的都没有</h2>
-      <p>不是又一个聊天壳子。消息、动态、群、交易、钱包是打通的同一套账号体系，装完就能用。</p>
+      <h2>功能按代码列，没写的就是没做</h2>
+      <p>私聊、动态、群聊、集市、钱包共用同一套账号体系，装完就能跑；下面只列仓库里真实存在的功能。</p>
     </div>
     <div class="cards">
       <div class="card">
         <div class="ico">💬</div>
         <h3>即时通讯</h3>
-        <p>单聊会话列表、未读红点、图片与文件、消息撤回、长时间不读自动清空，滚动到底自动加载历史。</p>
+        <p>单聊会话列表、未读标记、文字 / 图片 / 文件消息、消息撤回、久不读自动清理、分页加载历史。</p>
       </div>
       <div class="card">
         <div class="ico">📷</div>
         <h3>朋友圈动态</h3>
-        <p>图文 / 视频发布，点赞与评论，可见范围设置，个人主页时间线，别人的主页一眼看完。</p>
+        <p>发布图文动态，视频填外链地址嵌入、封面可自定义；点赞、评论，个人主页与动态详情页。</p>
       </div>
       <div class="card">
         <div class="ico">👥</div>
         <h3>群聊与群管理</h3>
-        <p>建群、拉人、群公告、群文件、群二维码；管理员、单人禁言、全员禁言，权限分级清楚。</p>
+        <p>建群、拉人、改群名、群公告、踢人、退群、解散（仅群主）；后台可关闭普通用户建群。</p>
       </div>
       <div class="card">
         <div class="ico">🛒</div>
         <h3>担保集市</h3>
-        <p>发布商品、下单、付款担保、发货收货、订单状态全流程；分享链接绑定买卖双方，纠纷可追溯。</p>
+        <p>发布商品、下单、担保付款、发货收货、订单状态全流程；买卖双方站内聊天，分享链接记录来源。</p>
       </div>
       <div class="card">
         <div class="ico">💰</div>
         <h3>钱包与充值</h3>
-        <p>余额、充值单、提现申请；支持易支付 / 码支付回调入账，也支持 USDT-TRC20 网关下单。</p>
+        <p>余额、充值单、提现申请；提现费率与起提金额后台可配；易支付回调入账，USDT-TRC20 网关下单。</p>
       </div>
       <div class="card">
         <div class="ico">🔐</div>
         <h3>账号与好友</h3>
-        <p>账号密码登录、扫码登录、好友申请与备注、好友分组、个人二维码，防重复注册与敏感词过滤。</p>
+        <p>账号密码登录、注册、好友申请与备注、防重复注册，后台敏感词过滤。</p>
       </div>
       <div class="card">
         <div class="ico">🧹</div>
         <h3>阅后即焚</h3>
-        <p>限时消息、看完即毁，聊天记录可一键清理，适合不想留痕的对话场景。</p>
+        <p>限时消息、到点销毁，聊天记录可一键清理，适合不想留痕的对话场景。</p>
       </div>
       <div class="card">
         <div class="ico">🧩</div>
         <h3>后台管理</h3>
-        <p>用户、内容、评论、公告、轮播、支付配置、提现审核、客服消息，一个后台全管住。</p>
+        <p>用户、站点开关、基本配置、图片轮播、友链、支付配置与测试、提现审核、群与聊天记录、内容审核。</p>
       </div>
       <div class="card">
         <div class="ico">📱</div>
@@ -241,6 +241,9 @@ footer a:hover{color:#fff}
         <p>底部四栏导航，宽屏自动居中窄栏，手机浏览器打开就是原生 App 的手感。</p>
       </div>
     </div>
+    <p style="margin-top:20px;padding:14px 16px;border-radius:10px;background:#F7F8FA;border:1px solid #ECEDF0;font-size:13px;line-height:1.75;color:#6B7280">
+      <b style="color:#111">说明：</b>功能清单按仓库代码逐条核对，没写的就是没做。本版本<b>不含</b>扫码登录、群文件、群二维码、群禁言、好友分组、个人二维码、朋友圈可见范围、客服消息、音视频通话；朋友圈视频为外链地址，不支持上传视频文件。install 向导与 deploy.sh 尚未在全新机器上做完整回归，报错请按 <code>docs/deploy.md</code> 手动步骤建库。
+    </p>
   </div>
 </section>
 
@@ -305,7 +308,7 @@ footer a:hover{color:#fff}
       <div class="mod"><div class="mod-k">集市</div><div class="mod-v"><b>wx_shop</b> 商品、<b>wx_shop_order</b> 订单、<b>wx_shop_link</b> 分享关系</div></div>
       <div class="mod"><div class="mod-k">资金</div><div class="mod-v"><b>wx_wallet</b> 余额、<b>wx_worder</b> 充值单、<b>wx_withdraw</b> 提现</div></div>
       <div class="mod"><div class="mod-k">站点</div><div class="mod-v"><b>configx</b> 站点配置、<b>link</b> 友链、<b>message</b> 系统通知</div></div>
-      <div class="mod"><div class="mod-k">扩展</div><div class="mod-v">支付回调、客服、敏感词、轮播位，配置项全部走后台，不改代码</div></div>
+      <div class="mod"><div class="mod-k">扩展</div><div class="mod-v">支付回调、敏感词、轮播位、友链，配置项全部走后台，不改代码</div></div>
     </div>
   </div>
 </section>
@@ -316,16 +319,19 @@ footer a:hover{color:#fff}
     <div class="sec-head">
       <div class="sec-tag">Tech Stack</div>
       <h2>故意做得土：一台机器就够</h2>
-      <p>不追框架、不追容器。装个宝塔，传上去，填数据库，访问 /install 就完事。</p>
+      <p>不追框架、不追容器。共享虚拟主机也行：FTP 传上去，phpMyAdmin 导 SQL，写 5 行 config.php 就能开站。</p>
     </div>
     <table class="spec">
       <tr><th>项目</th><th>要求 / 说明</th></tr>
-      <tr><td>运行环境</td><td>PHP <code>7.3</code> 及以上（8.x 也可跑），无需扩展，只需 <code>mysqli</code> / <code>curl</code></td></tr>
-      <tr><td>数据库</td><td>MySQL <code>5.6</code> 及以上 / MariaDB 10.x，默认 utf8mb4</td></tr>
-      <tr><td>Web 服务器</td><td>Nginx 或 Apache，伪静态规则见 <code>docs/deploy.md</code></td></tr>
-      <tr><td>内存 / CPU</td><td>1 核 1G 起步，10 人以内小站毫无压力</td></tr>
-      <tr><td>外部服务</td><td>可选：易支付 / 码支付（充值）、epusdt（USDT-TRC20 网关）</td></tr>
-      <tr><td>不需要</td><td>Redis、消息队列、Node、Docker、Composer</td></tr>
+      <tr><td>主机类型</td><td><b>共享虚拟主机就能跑</b>（cPanel / DirectAdmin / 宝塔 / 阿里云·腾讯云轻量）；VPS、云服务器同样支持。不需要 SSH、不需要 root、不需要命令行</td></tr>
+      <tr><td>PHP</td><td><code>7.4</code> / <code>8.1</code> / <code>8.2</code>。代码未使用 PHP 8 专属语法，语法下限 <code>7.0</code>（未实测）</td></tr>
+      <tr><td>PHP 扩展</td><td>必需 <code>mysqli</code>（46 个文件）、<code>curl</code>（支付 / 邮件 / IP）；建议 <code>gd</code>（上传图片压缩）</td></tr>
+      <tr><td>数据库</td><td>MySQL <code>5.6</code> 及以上 / <code>8.0</code>，MariaDB 10.x；InnoDB + utf8mb4，共 23 张表，无 JSON 列、无存储过程</td></tr>
+      <tr><td>伪静态</td><td><b>不需要</b>。根目录 33 个入口都是 <code>.php</code> 直链，Apache / Nginx 默认配置即可</td></tr>
+      <tr><td>目录权限</td><td><code>upload/</code> <code>user/</code> <code>ui/</code> 与站点根目录可写（755，属主为 PHP 运行用户）</td></tr>
+      <tr><td>资源</td><td>1 核 1G 级别起步；无常驻进程，按请求运行（估算值）</td></tr>
+      <tr><td>外部服务</td><td>可选：易支付 / 收钱吧（码支付）、epusdt（USDT-TRC20 网关）</td></tr>
+      <tr><td>不需要</td><td>SSH、root、Redis、消息队列、Node、Docker、Composer、cron</td></tr>
     </table>
     <div class="note">
       <div class="ico">!</div>
@@ -339,28 +345,57 @@ footer a:hover{color:#fff}
   <div class="wrap">
     <div class="sec-head">
       <div class="sec-tag">Quick Start</div>
-      <h2>三步装完</h2>
-      <p>下载解压 → 填数据库 → 打开安装向导。安装器会自动建 23 张表并写入初始配置。</p>
+      <h2>两种装法：虚拟主机 / 面板或 VPS</h2>
+      <p><b>共享虚拟主机</b>（无 SSH）：FTP 传文件 → phpMyAdmin 导 SQL → 写 5 行 <code>config.php</code>。<b>宝塔或 VPS</b>：直接开安装向导，自动建 23 张表。</p>
     </div>
     <div class="steps">
       <div class="step">
+        <h4>① FTP 传代码</h4>
+        <p>仓库内容解压，全部上传到网站根目录（<code>public_html</code> / <code>wwwroot</code>）。</p>
+      </div>
+      <div class="step">
+        <h4>② 建库导表</h4>
+        <p>面板新建 MySQL 库，phpMyAdmin 选中该库 → 导入 → <code>install/schema.sql</code>，得到 23 张表。</p>
+      </div>
+      <div class="step">
+        <h4>③ 写 config.php</h4>
+        <p>根目录新建 <code>config.php</code>，就 5 行，填库地址、账号、密码、库名（见下方代码）。</p>
+      </div>
+      <div class="step">
+        <h4>④ 设目录权限</h4>
+        <p>三个目录设 755 且可写：<b>upload</b>、<b>user</b>、<b>ui</b>。</p>
+      </div>
+      <div class="step">
+        <h4>⑤ 进后台收尾</h4>
+        <p>访问 <code>/admin/</code> 登录，配置支付与站点信息，最后删掉 <code>install/</code>。</p>
+      </div>
+    </div>
+    <pre><span class="c">// 根目录 config.php —— 共享虚拟主机只需要这 5 行</span>
+&lt;?php
+$servername = "localhost";      <span class="c">//数据库地址，虚拟主机多数就是 localhost</span>
+$username   = "你的库用户名";     <span class="c">//数据库账号</span>
+$password   = "你的库密码";       <span class="c">//数据库密码</span>
+$dbname     = "你的库名";         <span class="c">//数据库名</span></pre>
+
+    <p style="margin:36px 0 14px;font-size:15px;color:#333"><b>宝塔 / VPS（能跑向导，更适合长期维护）</b></p>
+    <div class="steps">
+      <div class="step">
         <h4>上传代码</h4>
-        <p>把仓库内容解压到网站根目录，确保 <code>install/</code> 目录存在且可读。</p>
+        <p>解压到站点根目录，属主设为 <code>www</code>（PHP 7.4 / 8.1，装 mysqli、curl、gd 扩展）。</p>
       </div>
       <div class="step">
         <h4>访问安装器</h4>
-        <p>浏览器打开 <code>https://你的域名/install/</code>，按提示填写数据库地址、库名、账号密码与管理员账号。</p>
+        <p>浏览器打开 <code>https://你的域名/install/</code>，填数据库与管理员账号，自动建表并生成 config.php。</p>
       </div>
       <div class="step">
         <h4>删掉安装目录</h4>
-        <p>安装完成后删除 <code>install/</code>，用管理员账号登录后台，再去后台配置支付与站点信息。</p>
+        <p>安装完成后删除 <code>install/</code>，用管理员账号登录后台配置支付。</p>
       </div>
     </div>
-    <pre><span class="c"># 命令行一键部署（Linux，需已装好 LNMP / 宝塔）</span>
-git clone https://github.com/&lt;your-account&gt;/weiliao-lite.git /www/wwwroot/weiliao
+    <pre><span class="c"># 命令行（Linux VPS，已装 LNMP / 宝塔）</span>
+git clone https://github.com/90hou25345/weiliao-lite.git /www/wwwroot/weiliao
 chown -R www:www /www/wwwroot/weiliao
-<span class="c"># 然后浏览器访问 install/ 完成向导；也可以直接执行 SQL：</span>
-mysql -u root -p 你的库名 &lt; install/schema.sql</pre>
+mysql -u root -p 你的库名 &lt; /www/wwwroot/weiliao/install/schema.sql</pre>
   </div>
 </section>
 

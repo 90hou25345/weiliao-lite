@@ -1,12 +1,62 @@
 # 部署指南
 
+## 零、共享虚拟主机（无 SSH，最常见）
+
+适用：cPanel / DirectAdmin / 宝塔共享主机 / 阿里云·腾讯云虚拟主机。只要面板给 **PHP 7.4+** 和 **MySQL** 就能装，全程不需要命令行。
+
+### 1. 上传代码
+
+FTP 连上去，把仓库全部文件传到 `public_html`（或 `wwwroot` / `htdocs`），确认 `index.php` 就在根层，不是多套一层文件夹。
+
+### 2. 建库并导入
+
+1. 主机面板 → MySQL 数据库 → 新建库，记下**库名、用户名、密码、地址**（多数是 `localhost`）。
+2. 打开 phpMyAdmin → 左侧选中该库 → 顶部「导入」→ 选择 `install/schema.sql` → 执行。
+3. 成功后会看到 **23 张表**。
+
+### 3. 写 config.php
+
+网站根目录新建 `config.php`，内容就 5 行：
+
+```php
+<?php
+$servername = "localhost";   //数据库地址
+$username   = "你的库用户名";  //数据库账号
+$password   = "你的库密码";    //数据库密码
+$dbname     = "你的库名";      //数据库名
+```
+
+### 4. 目录权限
+
+用面板文件管理或 FTP 的「更改权限」，把 `upload/`、`user/`、`ui/` 设为 **755 且可写**（部分主机显示为 777）。根目录也要可写，个别主机需要在面板放开。
+
+### 5. 登录后台
+
+访问 `https://你的域名/admin/`。初始管理员账号来自 `install/schema.sql` 写入的 `admin` 表；若密码不确定，用 phpMyAdmin 直接改 `admin` 表。
+
+### 6. 删除 install/
+
+装好后把 `install/` 整个删掉（安装器虽会写 `ins.bak` 上锁，但删掉最干净）。
+
+### 附：面板设置要点
+
+| 项 | 设置 |
+| --- | --- |
+| PHP 版本 | 7.4 / 8.1 / 8.2（语法下限 7.0，未实测） |
+| PHP 扩展 | 勾选 `mysqli`、`curl`；建议 `gd` |
+| 伪静态 | 不需要，入口都是 `.php` 直链 |
+| 数据库 | MySQL 5.6+ / 8.0，字符集 utf8mb4 |
+| 禁用函数 | 无需放开 `exec` 等函数，本程序不调用 |
+
+---
+
 ## 一、宝塔面板（推荐，最省事）
 
 ### 1. 建站
 
 1. 宝塔 → 网站 → 添加站点
    - 域名：你的域名
-   - PHP 版本：**7.3**（7.4 / 8.0 / 8.1 / 8.2 也可以）
+   - PHP 版本：**7.4**（7.3 / 8.0 / 8.1 / 8.2 也可以）
    - 数据库：MySQL，字符集 `utf8mb4`，记下库名 / 用户名 / 密码
 
 2. 上传代码
@@ -66,12 +116,13 @@ mysql -uroot -p weiliao < /www/wwwroot/weiliao/install/schema.sql
 #    然后手动创建 config.php（参考 install/install.php 里的模板）
 ```
 
-### Nginx 伪静态
+### Nginx 参考配置（可选，非必需）
+
+所有页面都是 `.php` 直链，**不依赖 URL 重写**。下面这段只在你想统一入口 / 加强安全时参考：
 
 ```nginx
 location / {
     index index.php index.html;
-    try_files $uri $uri/ /index.php?$query_string;
 }
 
 location ~ \.php$ {
@@ -91,7 +142,7 @@ location ~* ^/upload/.*\.(php|php5|phtml)$ {
 只依赖两个：
 
 - `mysqli`（数据库）
-- `curl`（支付网关、扫码登录回调）
+- `curl`（支付网关回调）
 
 `fileinfo`、`gd` 建议开启（图片处理）。
 
