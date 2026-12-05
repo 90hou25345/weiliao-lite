@@ -7,9 +7,8 @@ declare(strict_types=1);
 mb_internal_encoding('UTF-8');
 
 /* ================= 时间 =================
- * 统一在 ui/time.php：程序不做任何时间叠加，一律以服务器时间为准。
- * 那里只做一件事——php.ini 没配 date.timezone 时兜底设为 Asia/Shanghai，
- * 避免 date() 按 UTC 走、时间比北京时间少 8 小时。配过时区的主机不干预。
+ * 统一在 ui/time.php：不做任何时间叠加，一律以服务器 time() 为准，
+ * 只把显示时区定为 Asia/Shanghai，避免 PHP 默认 UTC 时差 8 小时。
  */
 require_once __DIR__ . '/time.php';
 
