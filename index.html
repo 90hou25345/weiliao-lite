@@ -153,6 +153,7 @@ footer a:hover{color:#fff}
       <a href="#modules">模块清单</a>
       <a href="#stack">技术栈</a>
       <a href="#deploy">部署</a>
+      <a href="#faq">FAQ</a>
     </nav>
     <div class="nav-right">
       <a class="btn btn-ghost" href="https://lindonggg.bbroot.com/" target="_blank" rel="noopener">在线演示</a>
@@ -175,7 +176,7 @@ footer a:hover{color:#fff}
       </div>
       <div class="hero-meta">
         <div><b>23</b><span>数据表</span></div>
-        <div><b>0</b><span>外部依赖</span></div>
+        <div><b>0</b><span>外部服务</span></div>
         <div><b>PHP 7.4+</b><span>运行环境</span></div>
         <div><b>MIT</b><span>开源协议</span></div>
       </div>
@@ -396,6 +397,34 @@ $dbname     = "你的库名";         <span class="c">//数据库名</span></pre
 git clone https://github.com/90hou25345/weiliao-lite.git /www/wwwroot/weiliao
 chown -R www:www /www/wwwroot/weiliao
 mysql -u root -p 你的库名 &lt; /www/wwwroot/weiliao/install/schema.sql</pre>
+  </div>
+</section>
+
+<!-- ===== FAQ ===== -->
+<style>
+.faq{max-width:860px}
+.faq details{background:#fff;border:1px solid #ECEDF0;border-radius:12px;margin-bottom:10px;padding:0 20px}
+.faq summary{cursor:pointer;font-weight:600;font-size:15px;color:#111;padding:16px 0;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"+";float:right;color:#9AA0A6;font-weight:400}
+.faq details[open] summary:after{content:"–"}
+.faq details p{margin:0 0 16px;font-size:14px;line-height:1.8;color:#555}
+</style>
+<section class="soft" id="faq">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-tag">FAQ</div>
+      <h2>装之前先看这几条</h2>
+      <p>答案按代码和实际部署写，没有虚的。</p>
+    </div>
+    <div class="faq">
+      <details><summary>虚拟主机真的能跑？</summary><p>能，这就是主要部署方式。只要主机给 PHP 7.4+ 和 MySQL：FTP 上传全部文件 → phpMyAdmin 导入 <code>install/schema.sql</code> → 根目录写 5 行 <code>config.php</code> → 设好三个目录权限。不需要 SSH、不需要 root、不需要伪静态。</p></details>
+      <details><summary>需要配伪静态 / rewrite 吗？</summary><p>不需要。根目录 33 个入口全是 <code>.php</code> 直链，Apache / Nginx / 虚拟主机默认配置直接能访问。</p></details>
+      <details><summary>一定要装宝塔吗？</summary><p>不是。宝塔只是「有面板、能跑安装向导」时更省事；虚拟主机按上面五步手动来，结果完全一样。</p></details>
+      <details><summary>没有支付通道能用吗？</summary><p>能。私聊、朋友圈、群、集市都不依赖支付。钱包的充值与提现需要自己接易支付 / 收钱吧，或配 epusdt 的 USDT 网关，密钥在后台「支付配置」里填，不写进代码。</p></details>
+      <details><summary>包里会不会带别人的数据或密钥？</summary><p>不会。<code>schema.sql</code> 只有 23 张表结构和初始站点配置；<code>config.php</code> 与 <code>ui/payset.php</code> 不在仓库里；截图里的账号已做马赛克。</p></details>
+      <details><summary>能扛多少人同时在线？</summary><p><b>没有做过并发压测，这个问题没有准确答案。</b>它没有常驻进程，每次请求走 PHP + MySQL，按普通小站（几十人量级）的预期使用即可，不要当生产级大站。</p></details>
+    </div>
   </div>
 </section>
 
