@@ -1,0 +1,101 @@
+/* 只给老页面用的底部导航样式（独立文件，不覆盖原站任何类名） */
+body {
+    padding-bottom: calc(58px + env(safe-area-inset-bottom)) !important;
+}
+
+#wxNav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 9998;
+    display: flex;
+    max-width: 620px;
+    margin: 0 auto;
+    height: calc(56px + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    background: rgba(247, 247, 247, .97);
+    border-top: .5px solid rgba(0, 0, 0, .1);
+    backdrop-filter: saturate(160%) blur(14px);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+body.dark-theme #wxNav {
+    background: rgba(28, 28, 30, .97);
+    border-top-color: rgba(255, 255, 255, .12);
+}
+
+#wxNav a {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    text-decoration: none;
+    color: #7A7E83;
+    font-size: 11px;
+    line-height: 1;
+    position: relative;
+}
+
+#wxNav a.on {
+    color: #16B364;
+}
+
+#wxNav svg {
+    width: 24px;
+    height: 24px;
+}
+
+#wxNav .dot {
+    position: absolute;
+    top: 4px;
+    left: 50%;
+    margin-left: 4px;
+    min-width: 15px;
+    height: 15px;
+    padding: 0 4px;
+    border-radius: 8px;
+    background: #E64340;
+    color: #fff;
+    font-size: 10px;
+    line-height: 15px;
+    text-align: center;
+    font-style: normal;
+}
+
+/* 朋友圈页的「发表」浮动按钮（放右上角，避免误触） */
+#wxFab {
+    position: fixed;
+    right: max(12px, calc(50% - 286px));
+    top: calc(10px + env(safe-area-inset-top));
+    z-index: 9997;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 34px;
+    padding: 0 14px;
+    border-radius: 17px;
+    background: #16B364;
+    color: #fff;
+    font-size: 13.5px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .22), 0 2px 6px rgba(22, 179, 100, .4);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+/* 发现页：原站右上角三个图标（相机=发布、铃铛=通知、通讯录）与四栏重复，隐藏整组 */
+body.wx-feed-page .sh-main-head-top-right {
+    display: none !important;
+}
+
+#wxFab:active {
+    transform: scale(.96);
+}
+
+#wxFab .i {
+    font-size: 16px;
+    line-height: 1;
+}

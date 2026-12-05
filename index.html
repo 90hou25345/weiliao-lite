@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>微聊 Lite · 轻量级微信式社交系统（开源）</title>
+<meta name="description" content="一套开箱即用的微信式社交系统：即时通讯、朋友圈、群聊、担保集市、钱包与 USDT 充值。PHP + MySQL 单机部署，无需 Redis、无需扩展。">
+<style>
+:root{
+  --green:#07C160; --green-d:#06AD56; --ink:#0f1115; --ink-2:#2b3038;
+  --muted:#6b7280; --line:#e8eaed; --bg:#ffffff; --bg-soft:#f7f8fa;
+  --radius:16px; --shadow:0 10px 30px rgba(15,17,21,.08);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  color:var(--ink); background:var(--bg); line-height:1.7;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- 导航 ---------- */
+.nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.86);backdrop-filter:saturate(180%) blur(14px);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;align-items:center;gap:28px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;letter-spacing:.2px}
+.logo-mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#07C160,#0aa85a);display:grid;place-items:center;color:#fff;font-size:15px;font-weight:800;box-shadow:0 4px 12px rgba(7,193,96,.35)}
+.nav-links{display:flex;gap:26px;margin-left:14px;font-size:14px;color:var(--ink-2)}
+.nav-links a:hover{color:var(--green)}
+.nav-right{margin-left:auto;display:flex;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:10px;padding:9px 16px;font-size:14px;font-weight:600;border:1px solid transparent;transition:.18s;white-space:nowrap}
+.btn-primary{background:var(--green);color:#fff;box-shadow:0 6px 18px rgba(7,193,96,.28)}
+.btn-primary:hover{background:var(--green-d);transform:translateY(-1px)}
+.btn-ghost{border-color:var(--line);color:var(--ink-2);background:#fff}
+.btn-ghost:hover{border-color:#cfd4db;background:var(--bg-soft)}
+
+/* ---------- Hero ---------- */
+.hero{position:relative;overflow:hidden;background:radial-gradient(1100px 520px at 78% -10%,rgba(7,193,96,.16),transparent 60%),linear-gradient(180deg,#0f1115 0%,#151922 100%);color:#fff;padding:76px 0 92px}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+.badge{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:#b9f5d3;background:rgba(7,193,96,.14);border:1px solid rgba(7,193,96,.32);padding:6px 12px;border-radius:999px;margin-bottom:22px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(7,193,96,.2)}
+h1{font-size:clamp(34px,4.4vw,54px);line-height:1.14;letter-spacing:-1px;font-weight:800}
+h1 em{font-style:normal;background:linear-gradient(100deg,#07C160,#5be59a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{margin-top:20px;font-size:17px;color:#c6ccd6;max-width:520px}
+.hero-actions{display:flex;gap:12px;margin-top:32px;flex-wrap:wrap}
+.btn-on-dark{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#fff}
+.btn-on-dark:hover{background:rgba(255,255,255,.14)}
+.hero-meta{display:flex;gap:26px;margin-top:34px;font-size:13px;color:#8d96a5}
+.hero-meta b{display:block;color:#fff;font-size:20px;font-weight:700;letter-spacing:-.4px}
+
+/* 手机框 */
+.phone{position:relative;width:300px;margin:0 auto;border-radius:34px;padding:10px;background:linear-gradient(160deg,#2b3038,#14171d);box-shadow:0 30px 70px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.06) inset}
+.phone img{display:block;width:100%;border-radius:26px;background:#f5f5f5}
+.phone::before{content:"";position:absolute;left:50%;top:16px;transform:translateX(-50%);width:78px;height:6px;border-radius:999px;background:rgba(255,255,255,.18);z-index:2}
+
+/* ---------- 通用段落 ---------- */
+section{padding:84px 0}
+.sec-head{max-width:680px;margin-bottom:46px}
+.sec-tag{font-size:12.5px;font-weight:700;letter-spacing:1.6px;color:var(--green);text-transform:uppercase}
+h2{font-size:clamp(26px,3vw,36px);line-height:1.3;letter-spacing:-.6px;margin-top:12px;font-weight:800}
+.sec-head p{color:var(--muted);margin-top:14px;font-size:15.5px}
+.soft{background:var(--bg-soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+
+/* ---------- 功能卡 ---------- */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:26px 24px;transition:.2s}
+.card:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:#dde1e6}
+.ico{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:rgba(7,193,96,.1);color:var(--green-d);margin-bottom:16px}
+.card h3{font-size:16.5px;font-weight:700;margin-bottom:8px}
+.card p{font-size:14px;color:var(--muted);line-height:1.72}
+
+/* ---------- 截图 ---------- */
+.shots{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.shot{text-align:center}
+.shot .phone{width:100%;max-width:230px;border-radius:28px;padding:8px}
+.shot .phone img{border-radius:21px}
+.shot .cap{margin-top:14px;font-size:13.5px;color:var(--muted);font-weight:600}
+/* 统一手机比例，避免不同截图像素比导致高度不齐 */
+.shot .phone img{aspect-ratio:62/100;object-fit:cover;object-position:top center}
+/* 宽屏截图（充值页）跨两列，按原比例展示 */
+.shot.wide{grid-column:span 2}
+.shot.wide .phone{max-width:none;width:100%;border-radius:18px;padding:8px}
+.shot.wide .phone img{aspect-ratio:auto;border-radius:12px}
+
+/* ---------- 功能清单 ---------- */
+.modlist{display:grid;grid-template-columns:1fr 1fr;gap:14px 40px}
+.mod{display:flex;gap:14px;padding:18px 0;border-bottom:1px dashed var(--line)}
+.mod-k{flex:0 0 78px;font-size:13px;font-weight:700;color:var(--green-d)}
+.mod-v{font-size:14.5px;color:var(--ink-2)}
+.mod-v b{font-weight:700}
+
+/* ---------- 技术栈 ---------- */
+.spec{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.spec th,.spec td{padding:15px 18px;text-align:left;font-size:14.5px;border-bottom:1px solid var(--line)}
+.spec th{background:var(--bg-soft);font-size:13px;letter-spacing:.4px;color:var(--muted);font-weight:700}
+.spec tr:last-child td{border-bottom:none}
+.spec td:first-child{width:190px;color:var(--ink-2);font-weight:600}
+code{font-family:var(--mono);font-size:.92em;background:rgba(15,17,21,.06);padding:2px 6px;border-radius:5px}
+
+/* ---------- 部署 ---------- */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;counter-reset:s}
+.step{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:26px 22px;position:relative}
+.step::before{counter-increment:s;content:counter(s);position:absolute;top:-14px;left:22px;width:30px;height:30px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:800;box-shadow:0 6px 14px rgba(7,193,96,.32)}
+.step h4{font-size:15.5px;margin:8px 0 10px;font-weight:700}
+.step p{font-size:13.8px;color:var(--muted)}
+pre{background:#0f1115;color:#d7dde7;border-radius:12px;padding:18px;overflow:auto;font-family:var(--mono);font-size:13px;line-height:1.75;margin-top:20px}
+pre .c{color:#6f7b8a}
+pre .g{color:#5be59a}
+
+/* ---------- 提示条 ---------- */
+.note{display:flex;gap:14px;background:#fffdf3;border:1px solid #f2e4b8;border-radius:14px;padding:18px 20px;margin-top:30px}
+.note .ico{background:#fdf1c7;color:#8a6b00;flex:0 0 38px;width:38px;height:38px;font-size:17px;margin:0}
+.note p{font-size:13.8px;color:#5f5326}
+
+/* ---------- 页脚 ---------- */
+footer{background:#0f1115;color:#8d96a5;padding:52px 0 40px;font-size:13.5px}
+.foot-grid{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
+footer .logo{color:#fff;margin-bottom:12px}
+footer a:hover{color:#fff}
+.foot-col h5{color:#fff;font-size:13px;margin-bottom:12px;font-weight:700;letter-spacing:.4px}
+.foot-col a{display:block;margin-bottom:8px}
+.copy{margin-top:36px;padding-top:22px;border-top:1px solid rgba(255,255,255,.08);font-size:12.5px;color:#6b7280}
+
+/* ---------- 响应式 ---------- */
+@media(max-width:960px){
+  .hero-grid{grid-template-columns:1fr;gap:44px}
+  .phone{width:260px}
+  .cards{grid-template-columns:1fr 1fr}
+  .shots{grid-template-columns:1fr 1fr}
+  .modlist{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr}
+  .nav-links{display:none}
+}
+@media(max-width:560px){
+  .cards{grid-template-columns:1fr}
+  section{padding:60px 0}
+  .hero{padding:52px 0 64px}
+  .spec td:first-child{width:120px}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== 导航 ===== -->
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="logo" href="#top"><span class="logo-mark">微</span><span>微聊 Lite</span></a>
+    <nav class="nav-links">
+      <a href="#features">功能</a>
+      <a href="#shots">界面</a>
+      <a href="#modules">模块清单</a>
+      <a href="#stack">技术栈</a>
+      <a href="#deploy">部署</a>
+    </nav>
+    <div class="nav-right">
+      <a class="btn btn-ghost" href="https://lindonggg.bbroot.com/" target="_blank" rel="noopener">在线演示</a>
+      <a class="btn btn-primary" href="#deploy">下载源码</a>
+    </div>
+  </div>
+</header>
+
+<!-- ===== Hero ===== -->
+<section class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="badge"><span class="dot"></span>开源 · PHP + MySQL · 单机可跑</span>
+      <h1>一套能直接用的<br><em>微信式社交系统</em></h1>
+      <p class="lead">即时通讯、朋友圈、群聊、担保集市、钱包与 USDT 充值，全部在一个 PHP 程序里。不需要 Redis，不需要队列，不需要微服务，一台 1 核 1G 的机器就能撑起来。</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#deploy">开始部署 →</a>
+        <a class="btn btn-on-dark" href="https://lindonggg.bbroot.com/" target="_blank" rel="noopener">在线演示 ↗</a>
+        <a class="btn btn-on-dark" href="#shots">先看界面</a>
+      </div>
+      <div class="hero-meta">
+        <div><b>23</b><span>数据表</span></div>
+        <div><b>0</b><span>外部依赖</span></div>
+        <div><b>PHP 7.3+</b><span>运行环境</span></div>
+        <div><b>MIT</b><span>开源协议</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="phone"><img src="screenshots/me.png" alt="微聊 Lite 我的页面"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 功能 ===== -->
+<section id="features">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-tag">Features</div>
+      <h2>该有的都有，不该有的都没有</h2>
+      <p>不是又一个聊天壳子。消息、动态、群、交易、钱包是打通的同一套账号体系，装完就能用。</p>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <div class="ico">💬</div>
+        <h3>即时通讯</h3>
+        <p>单聊会话列表、未读红点、图片与文件、消息撤回、长时间不读自动清空，滚动到底自动加载历史。</p>
+      </div>
+      <div class="card">
+        <div class="ico">📷</div>
+        <h3>朋友圈动态</h3>
+        <p>图文 / 视频发布，点赞与评论，可见范围设置，个人主页时间线，别人的主页一眼看完。</p>
+      </div>
+      <div class="card">
+        <div class="ico">👥</div>
+        <h3>群聊与群管理</h3>
+        <p>建群、拉人、群公告、群文件、群二维码；管理员、单人禁言、全员禁言，权限分级清楚。</p>
+      </div>
+      <div class="card">
+        <div class="ico">🛒</div>
+        <h3>担保集市</h3>
+        <p>发布商品、下单、付款担保、发货收货、订单状态全流程；分享链接绑定买卖双方，纠纷可追溯。</p>
+      </div>
+      <div class="card">
+        <div class="ico">💰</div>
+        <h3>钱包与充值</h3>
+        <p>余额、充值单、提现申请；支持易支付 / 码支付回调入账，也支持 USDT-TRC20 网关下单。</p>
+      </div>
+      <div class="card">
+        <div class="ico">🔐</div>
+        <h3>账号与好友</h3>
+        <p>账号密码登录、扫码登录、好友申请与备注、好友分组、个人二维码，防重复注册与敏感词过滤。</p>
+      </div>
+      <div class="card">
+        <div class="ico">🧹</div>
+        <h3>阅后即焚</h3>
+        <p>限时消息、看完即毁，聊天记录可一键清理，适合不想留痕的对话场景。</p>
+      </div>
+      <div class="card">
+        <div class="ico">🧩</div>
+        <h3>后台管理</h3>
+        <p>用户、内容、评论、公告、轮播、支付配置、提现审核、客服消息，一个后台全管住。</p>
+      </div>
+      <div class="card">
+        <div class="ico">📱</div>
+        <h3>移动端优先</h3>
+        <p>底部四栏导航，宽屏自动居中窄栏，手机浏览器打开就是原生 App 的手感。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 截图 ===== -->
+<section class="soft" id="shots">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-tag">Screenshots</div>
+      <h2>真实运行界面</h2>
+      <p>以下截图全部来自线上实际运行的站点，不是设计稿。</p>
+    </div>
+    <div class="shots">
+      <div class="shot">
+        <div class="phone"><img src="screenshots/discover.png" alt="发现页"></div>
+        <div class="cap">发现 · 动态流</div>
+      </div>
+      <div class="shot">
+        <div class="phone"><img src="screenshots/msg.png" alt="消息页"></div>
+        <div class="cap">消息 · 会话列表</div>
+      </div>
+      <div class="shot">
+        <div class="phone"><img src="screenshots/contacts.png" alt="通讯录页"></div>
+        <div class="cap">通讯录 · 好友</div>
+      </div>
+      <div class="shot">
+        <div class="phone"><img src="screenshots/me.png" alt="我的页面"></div>
+        <div class="cap">我的 · 个人中心</div>
+      </div>
+      <div class="shot">
+        <div class="phone"><img src="screenshots/group.png" alt="群资料页"></div>
+        <div class="cap">群资料 · 头衔与成员</div>
+      </div>
+      <div class="shot">
+        <div class="phone"><img src="screenshots/shop.png" alt="集市中心"></div>
+        <div class="cap">集市 · 担保交易</div>
+      </div>
+      <div class="shot">
+        <div class="phone"><img src="screenshots/wallet.png" alt="我的钱包"></div>
+        <div class="cap">钱包 · 余额与记录</div>
+      </div>
+      <div class="shot wide">
+        <div class="phone"><img src="screenshots/recharge.png" alt="充值页"></div>
+        <div class="cap">充值 · 易支付 / USDT（宽屏视图）</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 模块清单 ===== -->
+<section id="modules">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-tag">Modules</div>
+      <h2>23 张表，每个模块都落地</h2>
+      <p>下面是数据库层面的真实结构，装完之后这些表会自动建好，不用手动导入 SQL。</p>
+    </div>
+    <div class="modlist">
+      <div class="mod"><div class="mod-k">账号</div><div class="mod-v"><b>user</b> 用户、<b>admin</b> 管理员、<b>wx_friend</b> 好友关系、<b>wx_remark</b> 备注、<b>wx_freq</b> 频率限制</div></div>
+      <div class="mod"><div class="mod-k">消息</div><div class="mod-v"><b>message</b> 消息、<b>wx_chat</b> 会话、<b>wx_burn</b> 阅后即焚</div></div>
+      <div class="mod"><div class="mod-k">群聊</div><div class="mod-v"><b>wx_group</b> 群、<b>wx_gmem</b> 成员、<b>wx_gchat</b> 群消息、<b>wx_gtitle</b> 群公告 / 头衔</div></div>
+      <div class="mod"><div class="mod-k">动态</div><div class="mod-v"><b>essay</b> 动态正文、<b>lcke</b> 互动、<b>comm</b> 评论</div></div>
+      <div class="mod"><div class="mod-k">集市</div><div class="mod-v"><b>wx_shop</b> 商品、<b>wx_shop_order</b> 订单、<b>wx_shop_link</b> 分享关系</div></div>
+      <div class="mod"><div class="mod-k">资金</div><div class="mod-v"><b>wx_wallet</b> 余额、<b>wx_worder</b> 充值单、<b>wx_withdraw</b> 提现</div></div>
+      <div class="mod"><div class="mod-k">站点</div><div class="mod-v"><b>configx</b> 站点配置、<b>link</b> 友链、<b>message</b> 系统通知</div></div>
+      <div class="mod"><div class="mod-k">扩展</div><div class="mod-v">支付回调、客服、敏感词、轮播位，配置项全部走后台，不改代码</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 技术栈 ===== -->
+<section class="soft" id="stack">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-tag">Tech Stack</div>
+      <h2>故意做得土：一台机器就够</h2>
+      <p>不追框架、不追容器。装个宝塔，传上去，填数据库，访问 /install 就完事。</p>
+    </div>
+    <table class="spec">
+      <tr><th>项目</th><th>要求 / 说明</th></tr>
+      <tr><td>运行环境</td><td>PHP <code>7.3</code> 及以上（8.x 也可跑），无需扩展，只需 <code>mysqli</code> / <code>curl</code></td></tr>
+      <tr><td>数据库</td><td>MySQL <code>5.6</code> 及以上 / MariaDB 10.x，默认 utf8mb4</td></tr>
+      <tr><td>Web 服务器</td><td>Nginx 或 Apache，伪静态规则见 <code>docs/deploy.md</code></td></tr>
+      <tr><td>内存 / CPU</td><td>1 核 1G 起步，10 人以内小站毫无压力</td></tr>
+      <tr><td>外部服务</td><td>可选：易支付 / 码支付（充值）、epusdt（USDT-TRC20 网关）</td></tr>
+      <tr><td>不需要</td><td>Redis、消息队列、Node、Docker、Composer</td></tr>
+    </table>
+    <div class="note">
+      <div class="ico">!</div>
+      <p>所有密钥都不在代码里：数据库账号在 <code>config.php</code>，支付密钥在后台「支付配置」写进 <code>ui/payset.php</code>。仓库里这两份都是空模板，不会带上任何人的凭据。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 部署 ===== -->
+<section id="deploy">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-tag">Quick Start</div>
+      <h2>三步装完</h2>
+      <p>下载解压 → 填数据库 → 打开安装向导。安装器会自动建 23 张表并写入初始配置。</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <h4>上传代码</h4>
+        <p>把仓库内容解压到网站根目录，确保 <code>install/</code> 目录存在且可读。</p>
+      </div>
+      <div class="step">
+        <h4>访问安装器</h4>
+        <p>浏览器打开 <code>https://你的域名/install/</code>，按提示填写数据库地址、库名、账号密码与管理员账号。</p>
+      </div>
+      <div class="step">
+        <h4>删掉安装目录</h4>
+        <p>安装完成后删除 <code>install/</code>，用管理员账号登录后台，再去后台配置支付与站点信息。</p>
+      </div>
+    </div>
+    <pre><span class="c"># 命令行一键部署（Linux，需已装好 LNMP / 宝塔）</span>
+git clone https://github.com/&lt;your-account&gt;/weiliao-lite.git /www/wwwroot/weiliao
+chown -R www:www /www/wwwroot/weiliao
+<span class="c"># 然后浏览器访问 install/ 完成向导；也可以直接执行 SQL：</span>
+mysql -u root -p 你的库名 &lt; install/schema.sql</pre>
+  </div>
+</section>
+
+<!-- ===== 页脚 ===== -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="logo"><span class="logo-mark">微</span><span>微聊 Lite</span></div>
+        <div>轻量、可自部署的社交系统。</div>
+        <div style="margin-top:6px">基于开源思路二次开发的完整实现。</div>
+      </div>
+      <div class="foot-col">
+        <h5>文档</h5>
+        <a href="#deploy">快速开始</a>
+        <a href="#stack">环境要求</a>
+        <a href="#modules">数据表说明</a>
+      </div>
+      <div class="foot-col">
+        <h5>项目</h5>
+        <a href="#features">功能列表</a>
+        <a href="#shots">界面截图</a>
+        <a href="#top">回到顶部</a>
+      </div>
+    </div>
+    <div class="copy">本项目仅供学习与自用部署。请勿用于违反当地法律法规的用途；使用第三方支付通道请自行确认合规性。© 微聊 Lite</div>
+  </div>
+</footer>
+
+</body>
+</html>

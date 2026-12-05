@@ -1,0 +1,1987 @@
+/* LAN 微信式前台样式
+ * 目标：底部四栏导航 + 朋友圈卡片流 + 会话列表 + 通讯录字母分组 + 我的设置页
+ * 与原站 style.css 完全隔离：所有类名以 wx- 开头，不覆盖老页面。
+ */
+
+:root {
+    --green: #16B364;
+    --green-soft: #EAF9F0;
+    --bg: #EDEDED;
+    --card: #FFFFFF;
+    --txt: #191919;
+    --sub: #8A8A8A;
+    --line: #E5E5E5;
+    --link: #576B95;
+    --red: #E64340;
+    --head: #EDEDED;
+    --tab: #F7F7F7;
+}
+
+.wx-body.dark {
+    --bg: #111111;
+    --card: #1C1C1E;
+    --txt: #E9E9E9;
+    --sub: #8E8E93;
+    --line: #2C2C2E;
+    --link: #7D90B8;
+    --head: #1C1C1E;
+    --tab: #1C1C1E;
+}
+
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+}
+
+.wx-body {
+    background: var(--bg);
+    color: var(--txt);
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+.wx-app {
+    max-width: 560px;
+    margin: 0 auto;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+}
+
+/* ============ 顶栏 ============ */
+.wx-head {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    height: calc(46px + env(safe-area-inset-top));
+    padding: env(safe-area-inset-top) 8px 0;
+    background: var(--head);
+    border-bottom: .5px solid var(--line);
+    backdrop-filter: saturate(160%) blur(12px);
+}
+
+.wx-head-l,
+.wx-head-r {
+    min-width: 62px;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.wx-head-l {
+    justify-content: flex-start;
+}
+
+.wx-head-r {
+    justify-content: flex-end;
+}
+
+.wx-head-t {
+    flex: 1;
+    text-align: center;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: .3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.wx-ico-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    color: var(--txt);
+    text-decoration: none;
+    font-size: 15px;
+    background: none;
+    border: 0;
+}
+
+/* 通讯录右上角：加好友（做成明显的绿色胶囊按钮，别用小加号） */
+.wx-add-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    height: 34px;
+    padding: 0 15px 0 11px;
+    border-radius: 18px;
+    background: var(--green);
+    color: #fff;
+    font-size: 14.5px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 2px 7px rgba(22, 179, 100, .3);
+}
+
+.wx-add-btn .p {
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.wx-add-btn:active {
+    transform: scale(.97);
+    background: #12a257;
+}
+
+.wx-ico-btn:active {
+    background: rgba(0, 0, 0, .06);
+}
+
+/* 聊天页顶栏按钮：绿底白字胶囊，左边返回右边设置 */
+.wx-nav-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 34px;
+    min-width: 60px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 17px;
+    background: var(--green);
+    color: #fff;
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    letter-spacing: .5px;
+    box-shadow: 0 1px 3px rgba(34, 193, 111, .35);
+}
+
+.wx-nav-btn:active {
+    background: #0E9E56;
+}
+
+/* 对方头像做成链接：点一下进 TA 的朋友圈 */
+.wx-av-link {
+    display: block;
+    flex: 0 0 auto;
+    text-decoration: none;
+}
+
+/* 备注弹层 */
+.wx-rm-in {
+    width: 100%;
+    height: 46px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 0 12px;
+    font-size: 15px;
+    background: var(--bg);
+    color: var(--txt);
+    outline: none;
+}
+
+.wx-sheet-note {
+    font-size: 12.5px;
+    color: var(--sub);
+    padding: 8px 2px 0;
+}
+
+.wx-sheet-b {
+    display: flex;
+    gap: 10px;
+    padding-top: 16px;
+}
+
+.wx-main {
+    flex: 1;
+    padding-bottom: calc(58px + env(safe-area-inset-bottom));
+}
+
+/* ============ 底部导航 ============ */
+.wx-tabbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    display: flex;
+    max-width: 560px;
+    margin: 0 auto;
+    height: calc(56px + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--tab);
+    border-top: .5px solid var(--line);
+}
+
+.wx-tab {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    text-decoration: none;
+    color: var(--sub);
+    font-size: 11px;
+    position: relative;
+}
+
+.wx-tab.on {
+    color: var(--green);
+}
+
+.wx-tab-i {
+    position: relative;
+    display: block;
+    height: 24px;
+}
+
+.wx-dot {
+    position: absolute;
+    top: -5px;
+    left: 13px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 8px;
+    background: var(--red);
+    color: #fff;
+    font-size: 10px;
+    line-height: 16px;
+    font-style: normal;
+    text-align: center;
+}
+
+/* ============ 头像 ============ */
+.wx-av {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #D8E9E0;
+    color: #2B7A57;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.wx-av-f {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.wx-av img {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+}
+
+.wx-av img.ok {
+    opacity: 1;
+}
+
+/* ============ 朋友圈 ============ */
+.wx-cover {
+    position: relative;
+    height: 190px;
+    background: linear-gradient(135deg, #16B364 0%, #0E9A55 55%, #0B7C46 100%) center/cover no-repeat;
+    display: flex;
+    align-items: flex-end;
+    padding: 14px 16px;
+}
+
+.wx-cover-img {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    filter: brightness(.92);
+}
+
+.wx-cover-me {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.wx-cover-name {
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .35);
+}
+
+.wx-card {
+    display: flex;
+    gap: 10px;
+    padding: 14px 14px 12px;
+    background: var(--card);
+    border-bottom: .5px solid var(--line);
+}
+
+.wx-card-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.wx-card-nm {
+    color: var(--link);
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 3px;
+    display: inline-block;
+    text-decoration: none;
+}
+
+.wx-card-tx {
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--txt);
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin: 0;
+}
+
+.wx-card-tx a {
+    color: var(--link);
+    text-decoration: none;
+}
+
+.wx-imgs {
+    display: grid;
+    gap: 4px;
+    margin-top: 8px;
+}
+
+.wx-imgs.n1 {
+    grid-template-columns: 1fr;
+    max-width: 60%;
+}
+
+.wx-imgs.n2 {
+    grid-template-columns: repeat(2, 1fr);
+    max-width: 78%;
+}
+
+.wx-imgs.n3,
+.wx-imgs.many {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.wx-imgs img {
+    width: 100%;
+    aspect-ratio: 1/1;
+    object-fit: cover;
+    border-radius: 4px;
+    background: #EFEFEF;
+    cursor: zoom-in;
+}
+
+.wx-imgs.n1 img {
+    aspect-ratio: auto;
+    max-height: 330px;
+    object-fit: cover;
+}
+
+.wx-single-img {
+    display: block;
+    margin-top: 8px;
+    border-radius: 4px;
+}
+
+.wx-video {
+    width: 100%;
+    margin-top: 8px;
+    border-radius: 4px;
+    background: #000;
+}
+
+.wx-music {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    padding: 9px 11px;
+    border: .5px solid var(--line);
+    border-radius: 6px;
+    background: rgba(127, 127, 127, .07);
+    color: var(--sub);
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.wx-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 9px;
+    color: var(--sub);
+    font-size: 12px;
+}
+
+.wx-meta-l {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.wx-loc {
+    color: var(--sub);
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+.wx-doit {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: none;
+    border: 0;
+    padding: 2px;
+    color: var(--sub);
+    font-size: 12.5px;
+    cursor: pointer;
+}
+
+.wx-doit.liked {
+    color: var(--red);
+}
+
+.wx-sub {
+    background: rgba(127, 127, 127, .07);
+    border-radius: 6px;
+    margin-top: 9px;
+    padding: 8px 10px;
+}
+
+.wx-like-line {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    font-size: 13px;
+    color: var(--link);
+    flex-wrap: wrap;
+}
+
+.wx-cm-item {
+    font-size: 13.5px;
+    line-height: 1.5;
+    word-break: break-word;
+    margin-top: 6px;
+}
+
+.wx-cm-item b {
+    color: var(--link);
+    font-weight: 600;
+}
+
+.wx-cm-item .to {
+    color: var(--sub);
+}
+
+/* ============ 会话列表 / 消息 ============ */
+.wx-row {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 11px 14px;
+    background: var(--card);
+    border-bottom: .5px solid var(--line);
+    text-decoration: none;
+    color: inherit;
+}
+
+.wx-row:active {
+    background: rgba(127, 127, 127, .09);
+}
+
+.wx-row-main {
+    flex: 1;
+    min-width: 0;
+}
+
+.wx-row-top {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.wx-row-nm {
+    font-size: 15px;
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 58%;
+}
+
+.wx-row-tm {
+    margin-left: auto;
+    color: var(--sub);
+    font-size: 11.5px;
+    flex: none;
+}
+
+.wx-row-pv {
+    color: var(--sub);
+    font-size: 13px;
+    margin-top: 3px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.wx-row-bg {
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: var(--red);
+    color: #fff;
+    font-size: 11px;
+    line-height: 18px;
+    text-align: center;
+    flex: none;
+}
+
+/* ============ 通讯录 ============ */
+.wx-idx {
+    padding: 3px 14px;
+    background: var(--bg);
+    color: var(--sub);
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+
+.wx-empty {
+    padding: 70px 20px;
+    text-align: center;
+    color: var(--sub);
+    font-size: 13.5px;
+    line-height: 1.9;
+}
+
+/* ============ 我的 ============ */
+.wx-me-top {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 22px 16px;
+    background: var(--card);
+    border-bottom: .5px solid var(--line);
+    text-decoration: none;
+    color: inherit;
+}
+
+.wx-me-top .wx-av {
+    width: 60px;
+    height: 60px;
+    border-radius: 8px;
+    font-size: 22px;
+}
+
+.wx-me-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.wx-me-name {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.wx-me-sub {
+    color: var(--sub);
+    font-size: 13px;
+    margin-top: 4px;
+}
+
+.wx-cells {
+    margin-top: 10px;
+    background: var(--card);
+    border-top: .5px solid var(--line);
+    border-bottom: .5px solid var(--line);
+}
+
+.wx-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 51px;
+    padding: 0 16px;
+    border-bottom: .5px solid var(--line);
+    text-decoration: none;
+    color: inherit;
+    font-size: 15px;
+}
+
+.wx-cell:last-child {
+    border-bottom: 0;
+}
+
+.wx-cell:active {
+    background: rgba(127, 127, 127, .09);
+}
+
+.wx-cell .lbl {
+    flex: 1;
+}
+
+.wx-cell .val {
+    color: var(--sub);
+    font-size: 13.5px;
+}
+
+.wx-cell .arw {
+    color: #C7C7CC;
+    font-size: 16px;
+}
+
+/* 「我的」每行前面的彩色圆角小方块（里面是白色线性图标） */
+.wx-cell-ic {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.wx-cell-ic svg {
+    width: 15px;
+    height: 15px;
+    display: block;
+}
+
+.wx-sw {
+    width: 46px;
+    height: 28px;
+    border-radius: 14px;
+    background: #D9D9D9;
+    position: relative;
+    transition: background .2s;
+    flex: none;
+}
+
+.wx-sw.on {
+    background: var(--green);
+}
+
+.wx-sw i {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 24px;
+    height: 24px;
+    border-radius: 12px;
+    background: #fff;
+    transition: left .2s;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .2);
+}
+
+.wx-sw.on i {
+    left: 20px;
+}
+
+/* ============ 聊天页 ============ */
+
+/* 关键：面板/浮层/按住按钮都用 hidden 属性控制显示，
+ * 而它们又设了 display:flex —— 必须让 [hidden] 优先级最高，否则永远收不回去。 */
+[hidden] {
+    display: none !important;
+}
+
+.wx-chat {
+    background: var(--bg);
+    padding: 12px 12px 8px;
+}
+
+.wx-bubble-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+    align-items: flex-start;
+}
+
+.wx-bubble-row.mine {
+    flex-direction: row-reverse;
+}
+
+.wx-bubble {
+    max-width: 68%;
+    flex: 0 1 auto;
+    background: var(--card);
+    border-radius: 6px;
+    padding: 9px 11px;
+    font-size: 14.5px;
+    line-height: 1.5;
+    word-break: break-word;
+    white-space: pre-line;
+    text-align: left;
+    position: relative;
+}
+
+.wx-bubble-row.mine .wx-bubble {
+    background: #95EC69;
+    color: #123;
+}
+
+.wx-bubble-tm {
+    text-align: center;
+    color: #A0A0A0;
+    font-size: 11.5px;
+    margin: 6px 0 12px;
+}
+
+/* 聊天输入栏 */
+.wx-chat.has-bar {
+    padding-bottom: 80px;
+}
+
+.wx-cb {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 35;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 7px 8px calc(7px + env(safe-area-inset-bottom));
+    background: var(--tab);
+    border-top: .5px solid var(--line);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.wx-cb-t {
+    flex: 1;
+    min-width: 0;
+    height: 38px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--card);
+    padding: 0 10px;
+    font-size: 15px;
+    color: var(--txt);
+    outline: none;
+}
+
+.wx-cb-b {
+    flex: 0 0 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-size: 19px;
+    line-height: 1;
+    color: var(--sub);
+}
+
+.wx-cb-s {
+    flex: 0 0 auto;
+    height: 34px;
+    padding: 0 13px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--green);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.wx-hold {
+    flex: 1;
+    height: 38px;
+    border-radius: 6px;
+    background: var(--card);
+    color: var(--txt);
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+.wx-hold.on {
+    background: #DDE9DE;
+}
+
+/* 表情 / 更多面板 */
+.wx-panel {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(52px + env(safe-area-inset-bottom));
+    z-index: 34;
+    max-width: 560px;
+    margin: 0 auto;
+    max-height: 232px;
+    overflow: auto;
+    display: flex;
+    flex-wrap: wrap;
+    background: var(--card);
+    border-top: .5px solid var(--line);
+    padding: 8px 10px calc(10px + env(safe-area-inset-bottom));
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.wx-emo {
+    width: 12.5%;
+    padding: 6px 0;
+    text-align: center;
+    font-size: 21px;
+    line-height: 1.2;
+}
+
+.wx-emo-del {
+    width: 12.5%;
+    padding: 6px 0;
+    text-align: center;
+    font-size: 17px;
+    color: var(--sub);
+}
+
+.wx-plus-i {
+    width: 20%;
+    padding: 8px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    color: var(--sub);
+}
+
+.wx-plus-i i {
+    font-style: normal;
+    font-size: 24px;
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* 气泡里的多媒体 */
+.wx-bubble-media {
+    padding: 0 !important;
+    background: transparent !important;
+}
+
+.wx-bubble-row.mine .wx-bubble-media {
+    background: transparent !important;
+}
+
+.wx-bub-img {
+    display: block;
+    max-width: 148px;
+    max-height: 200px;
+    border-radius: 6px;
+}
+
+.wx-bub-video {
+    display: block;
+    width: 200px;
+    border-radius: 6px;
+}
+
+.wx-bub-voice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 76px;
+    padding: 9px 12px;
+    border-radius: 6px;
+    background: var(--card);
+}
+
+.wx-bubble-row.mine .wx-bub-voice {
+    background: #95EC69;
+}
+
+.wx-bub-voice .wv {
+    font-size: 13px;
+    letter-spacing: -1px;
+    color: var(--green);
+}
+
+.wx-bubble-row.mine .wx-bub-voice .wv {
+    color: #0a7a45;
+}
+
+.wx-bub-voice .wd {
+    font-size: 12.5px;
+    color: var(--sub);
+}
+
+.wx-bub-voice.playing .wv {
+    animation: wxwv 0.9s infinite alternate;
+}
+
+@keyframes wxwv {
+    from { opacity: .45; }
+    to { opacity: 1; }
+}
+
+.wx-bub-file {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 220px;
+    padding: 10px 12px;
+    border-radius: 6px;
+    background: var(--card);
+}
+
+.wx-bubble-row.mine .wx-bub-file {
+    background: #95EC69;
+}
+
+.wx-bub-file .fi {
+    font-size: 18px;
+}
+
+.wx-bub-file .fn {
+    font-size: 13px;
+    color: var(--txt);
+    word-break: break-all;
+    line-height: 1.35;
+}
+
+.wx-bub-file .fs {
+    font-size: 11.5px;
+    color: var(--sub);
+}
+
+.wx-bub-dead {
+    font-size: 13px;
+    color: var(--sub);
+}
+
+/* 位置卡片 */
+.wx-bub-loc {
+    display: block;
+    width: 192px;
+    padding: 10px 12px 9px;
+    border-radius: 6px;
+    background: var(--card);
+    text-decoration: none;
+    box-shadow: 0 1px 2px rgba(0,0,0,.04);
+}
+
+.wx-bub-loc .loc-h {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--txt);
+}
+
+.wx-bub-loc .loc-m {
+    font-size: 11.5px;
+    color: var(--sub);
+    margin-top: 4px;
+    font-variant-numeric: tabular-nums;
+}
+
+.wx-bub-loc .loc-s {
+    font-size: 11.5px;
+    color: #16B364;
+    margin-top: 7px;
+    padding-top: 6px;
+    border-top: .5px solid rgba(0,0,0,.07);
+}
+
+/* 上传进度浮层 */
+.wx-up {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 60;
+    min-width: 104px;
+    padding: 11px 16px;
+    border-radius: 10px;
+    background: rgba(0, 0, 0, .74);
+    color: #fff;
+    font-size: 13.5px;
+    text-align: center;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+/* 录音浮层 / 错误提示 */
+.wx-rec {
+    position: fixed;
+    left: 50%;
+    top: 46%;
+    transform: translate(-50%, -50%);
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 18px 22px;
+    border-radius: 14px;
+    background: rgba(0, 0, 0, .78);
+    color: #fff;
+    font-size: 13px;
+}
+
+.wx-rec .wx-rec-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #ff4d4f;
+}
+
+.wx-rec #wxRecT {
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.wx-rec .wx-rec-tip {
+    font-size: 11.5px;
+    opacity: .72;
+}
+
+.wx-err {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(62px + env(safe-area-inset-bottom));
+    z-index: 36;
+    text-align: center;
+    font-size: 12.5px;
+    color: #E64340;
+}
+
+/* ============ 发布 ============ */
+.wx-form {
+    background: var(--card);
+    padding: 14px 16px;
+}
+
+.wx-form textarea {
+    width: 100%;
+    min-height: 120px;
+    border: 0;
+    resize: none;
+    font: 15px/1.6 inherit;
+    color: var(--txt);
+    background: transparent;
+    outline: none;
+}
+
+.wx-picks {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.wx-pick {
+    position: relative;
+    aspect-ratio: 1/1;
+    border-radius: 5px;
+    overflow: hidden;
+    background: #EFEFEF;
+}
+
+.wx-pick img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.wx-pick .del {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 20px;
+    height: 20px;
+    background: rgba(0, 0, 0, .55);
+    color: #fff;
+    border: 0;
+    font-size: 12px;
+    line-height: 20px;
+    text-align: center;
+}
+
+.wx-add {
+    aspect-ratio: 1/1;
+    border: 1px dashed #C9C9C9;
+    border-radius: 5px;
+    background: transparent;
+    color: #B0B0B0;
+    font-size: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.wx-bar {
+    display: flex;
+    gap: 10px;
+    padding: 12px 16px;
+}
+
+.wx-btn {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 44px;
+    padding: 0 12px;
+    box-sizing: border-box;
+    border: 0;
+    border-radius: 8px;
+    background: var(--green);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    text-align: center;
+}
+
+/* 表单卡片里直接放的按钮：撑满整行 */
+.wx-form .wx-btn {
+    width: 100%;
+    flex: none;
+}
+
+.wx-btn.ghost {
+    background: transparent;
+    color: var(--sub);
+    border: 1px solid var(--line);
+}
+
+/* ============ 群头衔（8 档彩签，抄总网站配色） ============ */
+/* 官方群头像：色块照旧，外面加一圈金边，中间字写「官」 */
+.wx-gav-off {
+    box-shadow: 0 0 0 2px #FFD666, 0 2px 6px rgba(0, 0, 0, .12);
+}
+
+/* 「加入 / 看看」绿色小胶囊 */
+.wx-join {
+    flex: none;
+    margin-left: 8px;
+    padding: 6px 13px;
+    border-radius: 14px;
+    background: var(--green);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.wx-tt {
+    font-style: normal;
+    font-weight: 600;
+    font-size: 11px;
+    line-height: 1.5;
+    border-radius: 5px;
+    padding: 1px 6px;
+    border: 1px solid transparent;
+    white-space: nowrap;
+    letter-spacing: .2px;
+}
+
+.wx-tt[data-lv="0"] {
+    color: #9AA0A6;
+    background: #F2F3F5;
+    border-color: #DCDFE3;
+}
+
+.wx-tt[data-lv="1"] {
+    color: #4CAF50;
+    background: #EFF9F2;
+    border-color: #A8E0B5;
+}
+
+.wx-tt[data-lv="2"] {
+    color: #26C6DA;
+    background: #E9F9FC;
+    border-color: #A5E7F1;
+}
+
+.wx-tt[data-lv="3"] {
+    color: #4B7BEC;
+    background: #EEF3FE;
+    border-color: #B8CDFB;
+}
+
+.wx-tt[data-lv="4"] {
+    color: #8E5CF5;
+    background: #F3EFFF;
+    border-color: #CDB8FA;
+}
+
+.wx-tt[data-lv="5"] {
+    color: #F79C1E;
+    background: #FFF5E8;
+    border-color: #FBCD94;
+}
+
+.wx-tt[data-lv="6"] {
+    color: #E9A400;
+    background: #FFFBE6;
+    border-color: #F3D98A;
+}
+
+.wx-tt[data-lv="7"] {
+    color: #FFD666;
+    background: #232323;
+    border-color: #FFD666;
+}
+
+/* 群主专属：七彩流动 + 呼吸闪烁（默认就有，不用颁） */
+.wx-tt-owner {
+    color: #fff;
+    font-weight: 700;
+    border-color: rgba(255, 255, 255, .85);
+    background: linear-gradient(90deg, #FF4D4F, #FF9F1A, #FFD93D, #3DDC84, #26C6DA, #4B7BEC, #8E5CF5, #FF4D4F);
+    background-size: 320% 100%;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, .28);
+    box-shadow: 0 0 6px rgba(255, 170, 60, .55);
+    animation: wxRainbow 2.4s linear infinite, wxGlow 1.6s ease-in-out infinite;
+}
+
+@keyframes wxRainbow {
+    from {
+        background-position: 0% 50%;
+    }
+
+    to {
+        background-position: 320% 50%;
+    }
+}
+
+@keyframes wxGlow {
+
+    0%, 100% {
+        box-shadow: 0 0 5px rgba(255, 170, 60, .40);
+    }
+
+    50% {
+        box-shadow: 0 0 13px rgba(255, 170, 60, .95);
+    }
+}
+
+/* 颁头衔弹层：8 格色板 */
+.wx-tt-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 9px;
+    padding: 4px 0 2px;
+}
+
+.wx-tt-pick {
+    height: 40px;
+    border-radius: 9px;
+    border: 1px solid transparent;
+    font-size: 13.5px;
+    font-weight: 600;
+    background: #F2F3F5;
+    color: #9AA0A6;
+    padding: 0;
+    line-height: 1;
+}
+
+.wx-tt-pick[data-lv="0"] {
+    color: #9AA0A6;
+    background: #F2F3F5;
+    border-color: #DCDFE3;
+}
+
+.wx-tt-pick[data-lv="1"] {
+    color: #4CAF50;
+    background: #EFF9F2;
+    border-color: #A8E0B5;
+}
+
+.wx-tt-pick[data-lv="2"] {
+    color: #26C6DA;
+    background: #E9F9FC;
+    border-color: #A5E7F1;
+}
+
+.wx-tt-pick[data-lv="3"] {
+    color: #4B7BEC;
+    background: #EEF3FE;
+    border-color: #B8CDFB;
+}
+
+.wx-tt-pick[data-lv="4"] {
+    color: #8E5CF5;
+    background: #F3EFFF;
+    border-color: #CDB8FA;
+}
+
+.wx-tt-pick[data-lv="5"] {
+    color: #F79C1E;
+    background: #FFF5E8;
+    border-color: #FBCD94;
+}
+
+.wx-tt-pick[data-lv="6"] {
+    color: #E9A400;
+    background: #FFFBE6;
+    border-color: #F3D98A;
+}
+
+.wx-tt-pick[data-lv="7"] {
+    color: #FFD666;
+    background: #232323;
+    border-color: #FFD666;
+}
+
+/* 选中：描边加粗 */
+.wx-tt-pick.on {
+    box-shadow: inset 0 0 0 2px currentColor;
+    font-weight: 700;
+}
+
+.wx-tt-lbl {
+    font-size: 12px;
+    color: var(--sub);
+    padding: 12px 2px 5px;
+}
+
+/* 成员行右边的「颁头衔」小按钮 */
+.wx-ttl-set {
+    flex: none;
+    margin-left: 8px;
+    border: 1px solid #FFD9A8;
+    background: #FFF8F0;
+    color: #E97C00;
+    font-size: 12px;
+    line-height: 1;
+    padding: 7px 10px;
+    border-radius: 6px;
+}
+
+.wx-ttl-set:active {
+    background: #FFEFDD;
+}
+
+/* 弹层里的输入框 */
+.wx-ttl-in {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 2px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 12px 12px;
+    font-size: 15px;
+    background: #fff;
+    color: var(--txt);
+    outline: none;
+}
+
+.wx-ttl-in:focus {
+    border-color: #FFB25E;
+}
+
+.wx-ttl-tip {
+    font-size: 12px;
+    color: var(--sub);
+    line-height: 1.6;
+    padding: 8px 2px 0;
+}
+
+/* 带 hidden 的弹层要真的藏起来（.wx-mask 自己是 display:flex） */
+.wx-mask[hidden] {
+    display: none;
+}
+
+/* ============ 群聊 ============ */
+/* 群头像：带颜色的圆角方块 + 白字「群」，颜色由 PHP 按群号算好塞进 style */
+.wx-gav {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    color: #fff;
+    font-weight: 600;
+    letter-spacing: 1px;
+    line-height: 1;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .08);
+}
+
+.wx-gname {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+    font-size: 11.5px;
+    color: #9A9A9A;
+    margin: 0 0 4px 2px;
+}
+
+.wx-bub-wrap {
+    max-width: 70%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.wx-bubble-row.mine .wx-bub-wrap {
+    align-items: flex-end;
+}
+
+.wx-bub-wrap .wx-bubble {
+    max-width: 100%;
+}
+
+.wx-gcnt {
+    font-style: normal;
+    color: #9A9A9A;
+    font-size: 12px;
+    margin-left: 4px;
+}
+
+.wx-role {
+    font-style: normal;
+    font-size: 11px;
+    color: #0A8F5B;
+    background: #EAF9F0;
+    border-radius: 4px;
+    padding: 1px 5px;
+    margin-left: 6px;
+}
+
+.wx-row-dead {
+    opacity: .6;
+}
+
+/* 勾人（建群 / 拉人） */
+.wx-pick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 6px 0 2px;
+}
+
+.wx-pick-i {
+    position: relative;
+    width: 66px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+}
+
+.wx-pick-i input {
+    position: absolute;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    left: 0;
+    top: 0;
+    margin: 0;
+    cursor: pointer;
+}
+
+.wx-pick-i .nm {
+    font-size: 12px;
+    color: var(--sub);
+    max-width: 66px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.wx-pick-i .ck {
+    position: absolute;
+    right: 6px;
+    top: 0;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #16B364;
+    color: #fff;
+    font-size: 10px;
+    line-height: 16px;
+    text-align: center;
+    display: none;
+}
+
+.wx-pick-i input:checked~.ck {
+    display: block;
+}
+
+/* ============ 撤回 ============ */
+.wx-bubble-row.mine {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.wx-rev {
+    color: #A6A6A6;
+    font-size: 12px;
+    margin: 10px 0 14px;
+    letter-spacing: .2px;
+}
+
+.wx-body.dark .wx-rev {
+    color: #6E6E73;
+}
+
+/* 对方发来还没听的语音：气泡右上角一个小红点，点开播放就没了 */
+.wx-vdot {
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #FA5151;
+}
+
+/* ============ 消息自焚 ============ */
+.wx-burnbar {
+    position: sticky;
+    top: calc(46px + env(safe-area-inset-top));
+    z-index: 20;
+    background: #FFF8E1;
+    color: #8A6D3B;
+    font-size: 12px;
+    line-height: 1.4;
+    text-align: center;
+    padding: 7px 12px;
+    border-bottom: 1px solid #F1E3BC;
+}
+
+.wx-body.dark .wx-burnbar {
+    background: #35301F;
+    color: #D9C68C;
+    border-bottom-color: #4A4330;
+}
+
+.wx-menu {
+    padding: 4px 0 calc(4px + env(safe-area-inset-bottom));
+}
+
+.wx-menu-i {
+    padding: 15px 16px;
+    font-size: 15.5px;
+    text-align: center;
+    color: var(--txt);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    cursor: pointer;
+}
+
+.wx-menu-i:last-child {
+    border-bottom: 0;
+}
+
+.wx-menu-s {
+    font-size: 11.5px;
+    color: var(--green);
+}
+
+.wx-menu-c {
+    color: var(--sub);
+    font-size: 14.5px;
+    border-top: 6px solid var(--bg);
+}
+
+.wx-bf-list {
+    margin: 2px 0 0;
+}
+
+.wx-bf-i {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 8px;
+    font-size: 15px;
+    font-family: inherit;
+    background: none;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    color: var(--txt);
+    cursor: pointer;
+    text-align: left;
+}
+
+.wx-bf-i:last-child {
+    border-bottom: 0;
+}
+
+.wx-bf-i em {
+    font-style: normal;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--green);
+    visibility: hidden;
+}
+
+.wx-bf-i.on em {
+    visibility: visible;
+}
+
+.wx-bf-i.on {
+    color: var(--green);
+    font-weight: 600;
+}
+
+/* ============ 弹层 ============ */
+.wx-mask {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(0, 0, 0, .45);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    animation: wxIn .18s ease;
+}
+
+@keyframes wxIn {
+    from {
+        opacity: 0;
+    }
+}
+
+.wx-sheet {
+    width: 100%;
+    max-width: 560px;
+    background: var(--card);
+    border-radius: 12px 12px 0 0;
+    padding: 14px 14px calc(14px + env(safe-area-inset-bottom));
+    max-height: 82vh;
+    overflow: auto;
+}
+
+.wx-sheet-t {
+    text-align: center;
+    font-size: 15px;
+    font-weight: 600;
+    padding-bottom: 10px;
+}
+
+.wx-toast {
+    position: fixed;
+    left: 50%;
+    top: 42%;
+    transform: translate(-50%, -50%);
+    z-index: 90;
+    background: rgba(0, 0, 0, .78);
+    color: #fff;
+    font-size: 13.5px;
+    padding: 9px 14px;
+    border-radius: 8px;
+    max-width: 76vw;
+    text-align: center;
+    pointer-events: none;
+}
+
+/* 图集查看 */
+.wx-viewer {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    background: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.wx-viewer img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+/* ============ 访问密码 ============ */
+.wx-gate {
+    padding: 90px 28px;
+    text-align: center;
+}
+
+.gate-t {
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.gate-s {
+    color: var(--sub);
+    font-size: 13px;
+    margin: 8px 0 18px;
+}
+
+.gate-e {
+    color: var(--red);
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.gate-f input {
+    width: 100%;
+    height: 44px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 0 12px;
+    font-size: 15px;
+    background: var(--card);
+    color: var(--txt);
+    outline: none;
+}
+
+.gate-f button {
+    width: 100%;
+    height: 44px;
+    margin-top: 12px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--green);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+/* ============ 通用小件 ============ */
+.wx-note {
+    color: var(--sub);
+    font-size: 12.5px;
+    padding: 10px 16px 0;
+}
+
+.wx-link {
+    color: var(--link);
+    text-decoration: none;
+}
+
+.wx-tag {
+    font-size: 11px;
+    color: var(--sub);
+    border: .5px solid var(--line);
+    border-radius: 4px;
+    padding: 1px 5px;
+    margin-left: 6px;
+}
+
+.wx-sect {
+    padding: 14px 16px 6px;
+    color: var(--sub);
+    font-size: 12.5px;
+}
+
+/* ============ 群公告：淡黄横条，文字自动往上滚，不用点 ============ */
+.wx-notice {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    box-sizing: border-box;
+    height: 50px;
+    padding: 6px 11px;
+    margin: 0 0 12px;
+    background: #FDF6E3;
+    border: 1px solid #F3E4BE;
+    border-radius: 10px;
+    color: #8A6D1F;
+    font-size: 13px;
+    text-decoration: none;
+    overflow: hidden;
+    /* 2026-11-23：公告置顶 —— 聊天记录再长、滑到最下面，这条也钉在可视区最上沿，
+     * 跟着 .wx-chat 的滚动一起滚走就看不见了，所以用 sticky。
+     * top:-12px 是抵消 .wx-chat 的 12px 上内边距，让横条真正贴住顶边，
+     * 滚上来的消息不会从上面那条缝里露出来。 */
+    position: sticky;
+    top: -12px;
+    z-index: 9;
+    margin-top: -12px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .05);
+}
+.wx-notice .ni {
+    flex-shrink: 0;
+    font-size: 14px;
+    line-height: 1;
+}
+.wx-nwrap {
+    flex: 1;
+    min-width: 0;
+    height: 38px;
+    overflow: hidden;
+}
+.wx-nroll {
+    white-space: pre-wrap;
+    word-break: break-word;
+    line-height: 19px;
+    animation-name: wxNoticeRoll;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    will-change: transform;
+}
+@keyframes wxNoticeRoll {
+    from { transform: translateY(0); }
+    to   { transform: translateY(-50%); }
+}
+/* 群主在没公告的群里看到的虚线入口 */
+.wx-notice-empty {
+    border-style: dashed;
+    background: #FFFDF7;
+    color: #A98A3F;
+}
+.wx-notice-empty .nt {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+/* 设置页编辑框 */
+.wx-notice-edit {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #E6E6E6;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font: 14px/1.6 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: var(--txt);
+    background: #fff;
+    resize: vertical;
+    outline: none;
+    -webkit-appearance: none;
+}
+.wx-notice-edit:focus {
+    border-color: #16B364;
+}
+@media (prefers-reduced-motion: reduce) {
+    .wx-nroll { animation: none; }
+    .wx-notice { height: auto; }
+    .wx-nwrap { height: auto; max-height: 38px; }
+}/* ============ 自己消息旁边的「撤回」小字（网页点一下就能撤） ============ */
+.wx-revbar {
+    display: flex;
+    margin-top: 2px;
+}
+.wx-rev-txt {
+    border: 0;
+    background: transparent;
+    padding: 1px 2px;
+    margin: 0;
+    font: 11.5px/1.5 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: #9AA0A6;
+    cursor: pointer;
+    -webkit-appearance: none;
+    letter-spacing: 0.5px;
+}
+.wx-rev-txt:active {
+    color: #16B364;
+}
+.wx-rev-txt[disabled] {
+    opacity: 0.45;
+}/* ============ 群号复制 / 顶栏加群按钮 / 加群弹层 ============ */
+.wx-gid {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .2px;
+}
+.wx-copy {
+    border: 0;
+    background: transparent;
+    padding: 0 4px;
+    margin: 0 2px;
+    font: inherit;
+    font-size: 12px;
+    color: #16B364;
+    cursor: pointer;
+    -webkit-appearance: none;
+    text-decoration: none;
+}
+.wx-copy:active {
+    opacity: .6;
+}
+/* 顶栏左侧那个小一号的「＋ 加群」 */
+.wx-add-btn-m {
+    height: 32px;
+    padding: 0 12px 0 8px;
+    font-size: 13.5px;
+    border-radius: 16px;
+    margin-right: 4px;
+}
+.wx-add-btn-m .p {
+    font-size: 15px;
+}
+/* 弹层里灰色的取消按钮 */
+.wx-btn-gray {
+    background: #F2F3F5;
+    color: #444;
+}
+/* 加群弹层 */
+.wx-join-s {
+    font-size: 12.5px;
+    color: var(--sub);
+    padding: 0 2px 10px;
+    text-align: center;
+    line-height: 1.5;
+}
+.wx-join-err {
+    background: #FFF0EF;
+    color: #C4382F;
+    font-size: 12.5px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+}
+.wx-join-in {
+    width: 100%;
+    box-sizing: border-box;
+    height: 46px;
+    padding: 0 14px;
+    border: 1px solid #E6E6E6;
+    border-radius: 10px;
+    font: 15px/1 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: var(--txt);
+    background: #fff;
+    outline: none;
+    -webkit-appearance: none;
+}
+.wx-join-in:focus {
+    border-color: #16B364;
+}/* ============ 群主踢人按钮 ============ */
+.wx-kick {
+    flex: none;
+    margin-left: 6px;
+    border: 1px solid #F3BEBE;
+    background: #FFF4F4;
+    color: #C4382F;
+    font-size: 12px;
+    line-height: 1;
+    padding: 7px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    -webkit-appearance: none;
+}
+.wx-kick:active {
+    background: #FDE6E5;
+}
