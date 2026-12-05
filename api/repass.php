@@ -88,12 +88,13 @@ if ($tig == 1) {
 		exit;
 	}
 	$hcyzm = isset($_COOKIE["suiyzm"]) ? (string) $_COOKIE["suiyzm"] : "";
-	if ($hcyzm === "" || strpos($hcyzm, ".") === false) {
+	$wx_pos = ($hcyzm === "") ? false : strrpos($hcyzm, ".");
+	if ($wx_pos === false) {
 		echo "请先获取验证码!";
 		exit;
 	}
-	list($wx_ck_user, $wx_ck_sig) = explode(".", $hcyzm, 2);
-	$wx_ck_user = rawurldecode($wx_ck_user);
+	$wx_ck_user = rawurldecode(substr($hcyzm, 0, $wx_pos));
+	$wx_ck_sig = substr($hcyzm, $wx_pos + 1);
 	$wx_sign_key = hash("sha256", $servername . "|" . $dbname . "|" . $password . "|wx_repass");
 	$wx_calc = hash_hmac("sha256", $wx_ck_user . "|" . $useyz, $wx_sign_key);
 	if ($wx_ck_user !== $useke) {
