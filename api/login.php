@@ -54,10 +54,32 @@ if (mysqli_num_rows($result) > 0) {
 } else {
 	exit("账号不存在!");
 }
-$mm = md5($mm);
-$sql = "select * from user where username= '{$zh}' and password='{$mm}'";
+/* 密码校验：兼容历史 md5，校验通过后自动升级为 password_hash */
+$sql = "select * from user where username = '{$zh}'";
 $result = $conn->query($sql);
 $row = mysqli_fetch_array($result);
+$wx_pw_ok = false;
+if ($row) {
+	$wx_stored = (string) $row["password"];
+	if (strlen($wx_stored) === 32 && ctype_xdigit($wx_stored)) {
+		$wx_pw_ok = hash_equals($wx_stored, md5($mm));
+		if ($wx_pw_ok && function_exists("password_hash")) {
+			$wx_nh = password_hash($mm, PASSWORD_DEFAULT);
+			$wx_up = $conn->prepare("UPDATE user SET password = ? WHERE username = ?");
+			if ($wx_up) {
+				$wx_up->bind_param("ss", $wx_nh, $row["username"]);
+				$wx_up->execute();
+				$wx_up->close();
+				$row["password"] = $wx_nh;
+			}
+		}
+	} elseif (function_exists("password_verify")) {
+		$wx_pw_ok = password_verify($mm, $wx_stored);
+	}
+}
+if (!$wx_pw_ok) {
+	$row = false;
+}
 if ($row) {
 	$username = $row["username"];
 	$email = $row["email"];

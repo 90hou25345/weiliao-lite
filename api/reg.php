@@ -190,7 +190,7 @@ if ($HTTP_SERVER_VARS["HTTP_X_FORWARDED_FOR"]) {
 	$ip = "Unknown";
 }
 $bdm = "user";
-$yhmia = md5($mm);
+$yhmia = function_exists("password_hash") ? password_hash($mm, PASSWORD_DEFAULT) : md5($mm);
 $mrmzs = "用户" . $zh;
 $sql = "INSERT INTO {$bdm} (username,password,email,name,img,url,homeimg,sign,essqx,esseam,regtime,regip,logtime,logip,ban,bantime,passid)
 VALUES ('{$zh}','{$yhmia}','{$em}','{$mrmzs}','./assets/img/tx.png','','-1','这里什么都没有哦!','1','1','{$sj}','{$ip}','{$sj}','{$ip}','0','false','{$str}')";

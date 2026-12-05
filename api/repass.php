@@ -64,7 +64,10 @@ if ($tig == 0) {
 			$text = $suiyzm;
 			$mailbox = $useem;
 			include "./sendmail.php";
-			setcookie("suiyzm", md5(md5($suiyzm)), time() + 120, "/");
+			/* 验证码与账号绑定：cookie 里存 "账号.HMAC"，换账号即失效 */
+			$wx_sign_key = hash("sha256", $servername . "|" . $dbname . "|" . $password . "|wx_repass");
+			$wx_tok = hash_hmac("sha256", $useke . "|" . $suiyzm, $wx_sign_key);
+			setcookie("suiyzm", rawurlencode($useke) . "." . $wx_tok, time() + 120, "/", "", false, true);
 		} else {
 			exit("请网站管理员先配置邮箱!");
 		}
@@ -84,13 +87,20 @@ if ($tig == 1) {
 		echo "账号与邮箱不匹配!";
 		exit;
 	}
-	$hcyzm = $_COOKIE["suiyzm"];
-	if ($hcyzm == "") {
+	$hcyzm = isset($_COOKIE["suiyzm"]) ? (string) $_COOKIE["suiyzm"] : "";
+	if ($hcyzm === "" || strpos($hcyzm, ".") === false) {
 		echo "请先获取验证码!";
 		exit;
 	}
-	$jmhyz = md5(md5($useyz));
-	if ($jmhyz == $hcyzm) {
+	list($wx_ck_user, $wx_ck_sig) = explode(".", $hcyzm, 2);
+	$wx_ck_user = rawurldecode($wx_ck_user);
+	$wx_sign_key = hash("sha256", $servername . "|" . $dbname . "|" . $password . "|wx_repass");
+	$wx_calc = hash_hmac("sha256", $wx_ck_user . "|" . $useyz, $wx_sign_key);
+	if ($wx_ck_user !== $useke) {
+		echo "验证码与账号不匹配!";
+		exit;
+	}
+	if (hash_equals($wx_calc, $wx_ck_sig)) {
 		$data_result = mysqli_query($conn, "select * from user where username='{$useke}'");
 		$data2_row = mysqli_fetch_array($data_result);
 		$zjzhq = $data2_row["username"];
@@ -105,13 +115,23 @@ if ($tig == 1) {
 		$passid = $data2_row["passid"];
 		$zid = $data2_row["id"];
 		$zjpassword = $data2_row["password"];
-		$usexm = md5($usexm);
-		if ($zjpassword == $usexm) {
+		/* 新旧密码比对：兼容历史 md5 与新的 password_hash */
+		$wx_same = false;
+		if (strlen((string) $zjpassword) === 32 && ctype_xdigit((string) $zjpassword)) {
+			$wx_same = hash_equals((string) $zjpassword, md5($usexm));
+		} elseif (function_exists("password_verify")) {
+			$wx_same = password_verify($usexm, (string) $zjpassword);
+		}
+		if ($wx_same) {
 			exit("新密码不能与旧密码相同!");
 		}
-		$sql = "UPDATE user SET password='{$usexm}' WHERE id='{$zid}'";
-		$result = $conn->query($sql);
-		if ($result) {
+		$wx_new_hash = function_exists("password_hash") ? password_hash($usexm, PASSWORD_DEFAULT) : md5($usexm);
+		$wx_stmt = $conn->prepare("UPDATE user SET password = ? WHERE id = ?");
+		if ($wx_stmt) {
+			$wx_id = (int) $zid;
+			$wx_stmt->bind_param("si", $wx_new_hash, $wx_id);
+			$wx_stmt->execute();
+			$wx_stmt->close();
 			setcookie("suiyzm", "", time() + 0, "/");
 			exit("密码已重置!");
 		} else {
