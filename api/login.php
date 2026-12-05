@@ -44,6 +44,7 @@ if ($HTTP_SERVER_VARS["HTTP_X_FORWARDED_FOR"]) {
 	$ip = "Unknown";
 }
 include "../config.php";
+require_once __DIR__ . "/../ui/time.php"; // 时区兜底：只在中国时区未配置时生效
 $conn = new mysqli($servername, $username, $password, $dbname);
 if ($conn->connect_error) {
 	exit("连接数据库失败");

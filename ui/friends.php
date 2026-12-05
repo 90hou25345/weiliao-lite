@@ -121,7 +121,7 @@ function wx_remark_set(string $me, string $peer, string $remark): bool
         }
         $st = wx_db()->prepare('INSERT INTO wx_remark (uid, fid, remark, created) VALUES (?,?,?,?)
             ON DUPLICATE KEY UPDATE remark = VALUES(remark)');
-        $st->execute([$me, $peer, $remark, wx_ts()]);
+        $st->execute([$me, $peer, $remark, time()]);
         return true;
     } catch (Throwable $e) {
         return false;
@@ -214,7 +214,7 @@ function wx_freq_set(string $me, string $other, string $note): void
     wx_table_freq();
     try {
         $st = wx_db()->prepare('REPLACE INTO wx_freq (uid, fid, note, created) VALUES (?,?,?,?)');
-        $st->execute([$me, $other, $note, wx_ts()]);
+        $st->execute([$me, $other, $note, time()]);
     } catch (Throwable $e) {
         // 静默
     }
@@ -238,7 +238,7 @@ function wx_friend_add(string $me, string $other, string $note = ''): bool
         return wx_friend_accept($me, $other);
     }
     $ins = wx_db()->prepare('INSERT INTO wx_friend (uid, fid, status, created) VALUES (?,?,0,?)');
-    $ins->execute([$me, $other, wx_ts()]);
+    $ins->execute([$me, $other, time()]);
     wx_freq_set($me, $other, $note);
     return true;
 }
@@ -253,7 +253,7 @@ function wx_friend_accept(string $me, string $other): bool
         $chk->execute([$me, $other]);
         if (!$chk->fetch()) {
             $ins = wx_db()->prepare('INSERT INTO wx_friend (uid, fid, status, created) VALUES (?,?,1,?)');
-            $ins->execute([$me, $other, wx_ts()]);
+            $ins->execute([$me, $other, time()]);
         }
         return true;
     }
@@ -343,7 +343,7 @@ function wx_chat_send(string $from, string $to, string $body, string $type = 'te
         $meta = mb_substr($meta, 0, 40, 'UTF-8');
     }
     $ins = wx_db()->prepare('INSERT INTO wx_chat (sender, receiver, body, type, meta, created, isread) VALUES (?,?,?,?,?,?,0)');
-    $ins->execute([$from, $to, $body, $type, $meta, wx_ts()]);
+    $ins->execute([$from, $to, $body, $type, $meta, time()]);
     return true;
 }
 
@@ -406,7 +406,7 @@ function wx_chat_revoke(string $me, int $id): string
     if ((string) $r['type'] === 'revoke') {
         return 'ok';
     }
-    if (wx_ts() - (int) $r['created'] > 120) {
+    if (time() - (int) $r['created'] > 120) {
         return 'late';
     }
     try {

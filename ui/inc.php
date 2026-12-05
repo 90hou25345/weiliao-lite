@@ -5,43 +5,13 @@
  */
 declare(strict_types=1);
 mb_internal_encoding('UTF-8');
-date_default_timezone_set('Asia/Shanghai');
 
-/* ================= 服务器时间补正 =================
- * 少数虚拟主机的系统时钟不准（例如停在 2011 年），PHP 改不了系统时间，
- * 所以在本程序内部统一补偿：凡是要"真实时间"的地方都用 wx_ts()，不要用 time()。
- * 偏移量存在 ui/timefix.dat（一个整数秒）；服务器时间正常时该文件写 0（或不建）。
- * 用 ./ui/timeset.php 可以按手机时间重新校准，或点"清零"恢复按服务器时间走。
- *
- * 安全阈值：|偏移| 超过 366 天一律视为脏数据忽略（返 0）。
- * 原因：在老主机上校准过的 timefix.dat 会被整包拷到时间正常的新主机，
- * 一加就是几十年，时间直接飙到未来。有这道闸就不会再犯。
+/* ================= 时间 =================
+ * 统一在 ui/time.php：程序不做任何时间叠加，一律以服务器时间为准。
+ * 那里只做一件事——php.ini 没配 date.timezone 时兜底设为 Asia/Shanghai，
+ * 避免 date() 按 UTC 走、时间比北京时间少 8 小时。配过时区的主机不干预。
  */
-function wx_time_offset(): int
-{
-    static $c = null;
-    if ($c !== null) {
-        return $c;
-    }
-    $c = 0;
-    $f = __DIR__ . '/timefix.dat';
-    if (is_file($f)) {
-        $raw = trim((string) @file_get_contents($f));
-        if ($raw !== '' && preg_match('/^-?\d{1,12}$/', $raw)) {
-            $v = (int) $raw;
-            if (abs($v) <= 31622400) { // 366 天
-                $c = $v;
-            }
-        }
-    }
-    return $c;
-}
-
-/** 真实当前时间戳（秒） */
-function wx_ts(): int
-{
-    return time() + wx_time_offset();
-}
+require_once __DIR__ . '/time.php';
 
 if (!is_file(__DIR__ . '/../config.php')) {
     exit('未检测到 config.php，请先完成安装（/install）。');
@@ -207,7 +177,7 @@ function wx_chat_upload(array $f, string $kind): array
         return $out;
     }
     $prefix = ['image' => 'wxi_', 'voice' => 'wxv_', 'video' => 'wxm_', 'file' => 'wxf_'][$kind];
-    $name   = $prefix . date('YmdHis', wx_ts()) . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
+    $name   = $prefix . date('YmdHis', time()) . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
     if (!@move_uploaded_file($tmp, $dir . '/' . $name)) {
         $out['err'] = '保存失败，检查 upload 目录权限';
         return $out;
@@ -222,7 +192,7 @@ function wx_chat_upload(array $f, string $kind): array
 
 function wx_now(): string
 {
-    return date('Y-m-d H:i:s', wx_ts());
+    return date('Y-m-d H:i:s', time());
 }
 
 function wx_cid(): string
@@ -304,7 +274,7 @@ function wx_time_ago(string $t): string
     if (!$ts) {
         return $t;
     }
-    $d = wx_ts() - $ts;
+    $d = time() - $ts;
     if ($d < 60) {
         return '刚刚';
     }
@@ -348,7 +318,7 @@ function wx_pagepass_gate(): void
     if (($_POST['wx_pp'] ?? '') !== '') {
         $pp = s('pagepass');
         if ((string) $_POST['wx_pp'] === $pp) {
-            setcookie('pagepass', md5(md5($pp)), wx_ts() + 86400 * 30, '/');
+            setcookie('pagepass', md5(md5($pp)), time() + 86400 * 30, '/');
             header('Location: ' . strtok($_SERVER['REQUEST_URI'], '?'));
             exit;
         }

@@ -22,6 +22,7 @@ if (isset($_SERVER["HTTP_REFERER"])) {
 $iteace = "0";
 if (is_file("./config.php")) {
 	require "./config.php";
+require_once __DIR__ . "/ui/time.php"; // 时区兜底：只在中国时区未配置时生效
 } else {
 	exit("未检测到配置文件：<span style=\"color: red;\">config.php</span>，若您是首次使用请先进行安装,删除文件夹 <span style=\"color: red;\">[install/]</span> 下的 <span style=\"color: red;\">[ins.bak]</span> 文件后进行安装。");
 }

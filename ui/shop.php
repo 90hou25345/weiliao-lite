@@ -159,7 +159,7 @@ function wx_shop_ac_at(array $o): int
 function wx_shop_ac_left(array $o): int
 {
     $at = wx_shop_ac_at($o);
-    return $at > 0 ? $at - wx_ts() : 0;
+    return $at > 0 ? $at - time() : 0;
 }
 
 /** 给页面看的倒计时文字 */
@@ -190,7 +190,7 @@ function wx_shop_ac_run(): int
     if (!wx_shop_tables_ok()) {
         return 0;
     }
-    $cut = wx_ts() - wx_shop_ac_days() * 86400;
+    $cut = time() - wx_shop_ac_days() * 86400;
     try {
         $st = wx_db()->prepare('SELECT * FROM wx_shop_order WHERE status = 2 AND ship_time > 0 AND ship_time <= ? ORDER BY id ASC LIMIT 30');
         $st->execute([$cut]);
@@ -208,7 +208,7 @@ function wx_shop_ac_run(): int
         $no = (string) $o['no'];
         try {
             $up = wx_db()->prepare('UPDATE wx_shop_order SET status = 4, done_time = ? WHERE no = ? AND status = 2');
-            $up->execute([wx_ts(), $no]);
+            $up->execute([time(), $no]);
             if ($up->rowCount() !== 1) {
                 continue;   // 买家自己刚点过，或者别的请求抢先了
             }
@@ -280,7 +280,7 @@ function wx_shop_late_txt(array $o): string
     if ($at <= 0) {
         return '';
     }
-    $left = $at - wx_ts();
+    $left = $at - time();
     if ($left <= 0) {
         return '卖家未发货，即将自动取消退款';
     }
@@ -303,7 +303,7 @@ function wx_shop_late_run(): int
     if (!wx_shop_tables_ok()) {
         return 0;
     }
-    $cut = wx_ts() - wx_shop_late_days() * 86400;
+    $cut = time() - wx_shop_late_days() * 86400;
     try {
         $st = wx_db()->prepare('SELECT * FROM wx_shop_order WHERE status = 1 AND created > 0 AND created <= ? ORDER BY id ASC LIMIT 30');
         $st->execute([$cut]);
@@ -319,7 +319,7 @@ function wx_shop_late_run(): int
         $no = (string) $o['no'];
         try {
             $up = wx_db()->prepare('UPDATE wx_shop_order SET status = 5, done_time = ? WHERE no = ? AND status = 1');
-            $up->execute([wx_ts(), $no]);
+            $up->execute([time(), $no]);
             if ($up->rowCount() !== 1) {
                 continue;   // 卖家刚好发货了，或者买家抢先取消了
             }
@@ -399,7 +399,7 @@ function wx_shop_link_add(int $gid, string $seller, string $buyer): bool
     }
     try {
         $st = wx_db()->prepare('INSERT IGNORE INTO wx_shop_link (goods_id, seller, buyer, created) VALUES (?,?,?,?)');
-        $st->execute([$gid, $seller, $buyer, wx_ts()]);
+        $st->execute([$gid, $seller, $buyer, time()]);
         return true;
     } catch (Throwable $e) {
         return false;
@@ -486,7 +486,7 @@ function wx_bal_sub(string $uid, int $fen): bool
     wx_wtables();
     try {
         $st = wx_db()->prepare('UPDATE wx_wallet SET money_fen = money_fen - ?, updated = ? WHERE uid = ? AND money_fen >= ?');
-        $st->execute([$fen, wx_ts(), $uid, $fen]);
+        $st->execute([$fen, time(), $uid, $fen]);
         return $st->rowCount() === 1;
     } catch (Throwable $e) {
         return false;
@@ -598,7 +598,7 @@ function wx_shop_new(string $uid, array $d): array
             mb_substr(trim((string) ($d['descr'] ?? '')), 0, 2000, 'UTF-8'),
             (string) ($d['imgs'] ?? ''),
             mb_substr(trim((string) ($d['contact'] ?? '')), 0, 40, 'UTF-8'),
-            wx_ts(),
+            time(),
         ]);
         return ['ok' => true, 'id' => (int) wx_db()->lastInsertId(), 'err' => ''];
     } catch (Throwable $e) {
@@ -640,7 +640,7 @@ function wx_shop_buy(array $g, string $buyer, array $d): array
     if (!wx_bal_sub($buyer, $price)) {
         return ['r' => 'nomoney', 'no' => '', 'msg' => '余额不够，先去充值'];
     }
-    $now = wx_ts();
+    $now = time();
     $no  = 'S' . date('YmdHis', $now) . random_int(1000, 9999);
     try {
         $st = wx_db()->prepare('INSERT INTO wx_shop_order
@@ -732,7 +732,7 @@ function wx_shop_ship(string $no, string $uid, string $kdgs, string $ydh): array
     }
     try {
         $st = wx_db()->prepare('UPDATE wx_shop_order SET status = 2, kdgs = ?, ydh = ?, ship_time = ? WHERE no = ? AND status = 1');
-        $st->execute([mb_substr(trim($kdgs), 0, 20, 'UTF-8'), mb_substr(trim($ydh), 0, 40, 'UTF-8'), wx_ts(), $no]);
+        $st->execute([mb_substr(trim($kdgs), 0, 20, 'UTF-8'), mb_substr(trim($ydh), 0, 40, 'UTF-8'), time(), $no]);
         if ($st->rowCount() !== 1) {
             return ['ok' => false, 'msg' => '状态已经变了，刷新再试'];
         }
@@ -755,7 +755,7 @@ function wx_shop_confirm(string $no, string $uid): array
     if ((int) $o['status'] !== 2) {
         return ['ok' => false, 'msg' => '卖家还没发货，或者已经处理过了'];
     }
-    $now = wx_ts();
+    $now = time();
     try {
         $st = wx_db()->prepare('UPDATE wx_shop_order SET status = 4, done_time = ? WHERE no = ? AND status = 2');
         $st->execute([$now, $no]);
@@ -792,7 +792,7 @@ function wx_shop_cancel(string $no, string $uid): array
     }
     try {
         $st = wx_db()->prepare('UPDATE wx_shop_order SET status = 5, done_time = ? WHERE no = ? AND status IN (1,2)');
-        $st->execute([wx_ts(), $no]);
+        $st->execute([time(), $no]);
         if ($st->rowCount() !== 1) {
             return ['ok' => false, 'msg' => '状态已经变了，刷新再试'];
         }

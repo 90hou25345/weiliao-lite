@@ -8,6 +8,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 $iteace = "0";
 if (is_file("./config.php")) {
 	require "./config.php";
+require_once __DIR__ . "/ui/time.php"; // 时区兜底：只在中国时区未配置时生效
 } else {
 	exit("请先安装程序！<a href=\"./install/\">点击安装</a>");
 }

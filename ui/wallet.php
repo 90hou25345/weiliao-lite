@@ -114,7 +114,7 @@ function wx_bal_add(string $uid, int $fen): bool
         return false;
     }
     wx_wtables();
-    $now = wx_ts();
+    $now = time();
     try {
         $st = wx_db()->prepare('UPDATE wx_wallet SET money_fen = money_fen + ?, updated = ? WHERE uid = ?');
         $st->execute([$fen, $now, $uid]);
@@ -140,7 +140,7 @@ function wx_bal_add(string $uid, int $fen): bool
 function wx_worder_new(string $uid, int $money_fen, string $pay_type): array
 {
     wx_wtables();
-    $now = wx_ts();
+    $now = time();
     for ($i = 0; $i < 4; $i++) {
         $no = 'W' . date('YmdHis', $now) . random_int(1000, 9999);
         try {
@@ -182,7 +182,7 @@ function wx_worder_paid(string $no, string $trade_no): array
     if ((int) $row['status'] === 1) {
         return ['r' => 'already', 'fen' => 0];
     }
-    $now = wx_ts();
+    $now = time();
     try {
         // 只有「未支付」才改得动，改动了才加钱 —— 幂等就靠这一句
         $st = wx_db()->prepare('UPDATE wx_worder SET status = 1, trade_no = ?, paid = ? WHERE no = ? AND status = 0');
@@ -494,7 +494,7 @@ function wx_usdt_sync_pending(string $uid, int $limit = 2): int
     wx_wtables();
     $done = 0;
     /* 只查半小时内建的未付单：更早的单网关侧一定是已过期，查了也入不了账，白白拖慢页面 */
-    $since = wx_ts() - 1800;
+    $since = time() - 1800;
     try {
         $st = wx_db()->prepare(
             'SELECT * FROM wx_worder WHERE uid = ? AND pay_type = ? AND status = 0 AND created >= ?
@@ -670,7 +670,7 @@ function wx_wd_today(string $uid): int
         return 0;
     }
     wx_wd_tables();
-    $now  = wx_ts();
+    $now  = time();
     $from = mktime(0, 0, 0, (int) date('n', $now), (int) date('j', $now), (int) date('Y', $now));
     try {
         $st = wx_db()->prepare('SELECT COUNT(*) c FROM wx_withdraw WHERE uid = ? AND created >= ? AND status IN (0, 1)');
@@ -715,7 +715,7 @@ function wx_bal_cut(string $uid, int $fen): bool
     wx_wtables();
     try {
         $st = wx_db()->prepare('UPDATE wx_wallet SET money_fen = money_fen - ?, updated = ? WHERE uid = ? AND money_fen >= ?');
-        $st->execute([$fen, wx_ts(), $uid, $fen]);
+        $st->execute([$fen, time(), $uid, $fen]);
         return $st->rowCount() === 1;
     } catch (Throwable $e) {
         return false;
@@ -734,7 +734,7 @@ function wx_wd_new(string $uid, int $fen, string $link, string $acc, string $con
     if (!wx_bal_cut($uid, $fen)) {
         return ['ok' => false, 'no' => '', 'err' => '余额不足或扣款失败'];
     }
-    $now = wx_ts();
+    $now = time();
     for ($i = 0; $i < 4; $i++) {
         $no = 'T' . date('YmdHis', $now) . random_int(1000, 9999);
         try {
@@ -781,7 +781,7 @@ function wx_wd_pass(string $no, string $note = ''): bool
     wx_wd_tables();
     try {
         $st = wx_db()->prepare('UPDATE wx_withdraw SET status = 1, done = ?, note = ? WHERE no = ? AND status = 0');
-        $st->execute([wx_ts(), $note, $no]);
+        $st->execute([time(), $note, $no]);
         return $st->rowCount() === 1;
     } catch (Throwable $e) {
         return false;
@@ -800,7 +800,7 @@ function wx_wd_reject(string $no, string $note = ''): bool
             return false;
         }
         $up = wx_db()->prepare('UPDATE wx_withdraw SET status = 2, done = ?, note = ? WHERE no = ? AND status = 0');
-        $up->execute([wx_ts(), $note, $no]);
+        $up->execute([time(), $note, $no]);
         if ($up->rowCount() !== 1) {
             return false;
         }

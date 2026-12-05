@@ -85,7 +85,7 @@ function wx_burn_set(string $me, string $peer, int $ttl): int
     }
     wx_burn_table();
     $ukey = wx_burn_ukey($me, $peer);
-    $now  = wx_ts();
+    $now  = time();
     $cur  = wx_burn_get($me, $peer);
     try {
         if ($ttl === 0) {
@@ -149,7 +149,7 @@ function wx_burn_gc(): int
     } catch (Throwable $e) {
         return 0;
     }
-    $ts = wx_ts();
+    $ts = time();
     $n = 0;
 
     foreach ($rows as $b) {

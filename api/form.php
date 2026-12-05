@@ -11,6 +11,7 @@ if ($user_zh == "" || $user_passid == "") {
 	exit("<script language=\"JavaScript\">;alert(\"请先登录!\");location.href=\"../index.php\";</script>");
 }
 include "../config.php";
+require_once __DIR__ . "/../ui/time.php"; // 时区兜底：只在中国时区未配置时生效
 $conn = new mysqli($servername, $username, $password, $dbname);
 if ($conn->connect_error) {
 	exit("<script language=\"JavaScript\">;alert(\"连接数据库失败\");location.href=\"../edit.php\";</script>");

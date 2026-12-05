@@ -69,7 +69,7 @@ function wx_g_tables(): void
 /** 群号：g + 秒 + 4 位随机，短到能塞进链接 */
 function wx_g_make_gid(): string
 {
-    return 'g' . base_convert((string) wx_ts(), 10, 36) . substr(md5(uniqid('', true)), 0, 4);
+    return 'g' . base_convert((string) time(), 10, 36) . substr(md5(uniqid('', true)), 0, 4);
 }
 
 function wx_g_get(string $gid): ?array
@@ -246,7 +246,7 @@ function wx_g_title_set(string $gid, string $uid, int $lv, string $title, string
     }
     try {
         $st = wx_db()->prepare('REPLACE INTO wx_gtitle (gid, uid, title_lv, title, setter, updated) VALUES (?, ?, ?, ?, ?, ?)');
-        $st->execute([$gid, $uid, $lv, wx_g_title_clean($title), $by, wx_ts()]);
+        $st->execute([$gid, $uid, $lv, wx_g_title_clean($title), $by, time()]);
         return 'ok';
     } catch (Throwable $e) {
         return 'nosql';
@@ -326,12 +326,12 @@ function wx_g_new(string $me, string $name, array $members): string
     $gid = wx_g_make_gid();
     try {
         $ins = wx_db()->prepare('INSERT INTO wx_group (gid, name, owner, created, last_msg, status) VALUES (?,?,?,?,0,0)');
-        $ins->execute([$gid, $name, $me, wx_ts()]);
+        $ins->execute([$gid, $name, $me, time()]);
         $m1 = wx_db()->prepare('INSERT INTO wx_gmem (gid, uid, role, joined, last_read) VALUES (?,?,1,?,0)');
-        $m1->execute([$gid, $me, wx_ts()]);
+        $m1->execute([$gid, $me, time()]);
         $m2 = wx_db()->prepare('INSERT INTO wx_gmem (gid, uid, role, joined, last_read) VALUES (?,?,0,?,0)');
         foreach ($ok as $u => $v) {
-            $m2->execute([$gid, $u, wx_ts()]);
+            $m2->execute([$gid, $u, time()]);
         }
     } catch (Throwable $e) {
         return '';
@@ -361,7 +361,7 @@ function wx_g_add(string $gid, string $me, array $members): int
             continue;
         }
         try {
-            $st->execute([$gid, $m, wx_ts()]);
+            $st->execute([$gid, $m, time()]);
             $n++;
         } catch (Throwable $e) {
             // 跳过
@@ -395,11 +395,11 @@ function wx_g_send(string $gid, string $from, string $body, string $type = 'text
     wx_g_tables();
     try {
         $ins = wx_db()->prepare('INSERT INTO wx_gchat (gid, sender, body, type, meta, created) VALUES (?,?,?,?,?,?)');
-        $ins->execute([$gid, $from, $body, $type, $meta, wx_ts()]);
+        $ins->execute([$gid, $from, $body, $type, $meta, time()]);
     } catch (Throwable $e) {
         return false;
     }
-    wx_g_touch($gid, wx_ts());
+    wx_g_touch($gid, time());
     return true;
 }
 
@@ -423,7 +423,7 @@ function wx_g_revoke(string $gid, string $uid, int $id): string
     if ((string) $r['type'] === 'revoke') {
         return 'ok';
     }
-    if (wx_ts() - (int) $r['created'] > 120) {
+    if (time() - (int) $r['created'] > 120) {
         return 'late';
     }
     try {
@@ -837,7 +837,7 @@ function wx_g_join(string $gid, string $uid): bool
     wx_g_tables();
     try {
         $st = wx_db()->prepare('REPLACE INTO wx_gmem (gid, uid, role, joined, last_read) VALUES (?, ?, 0, ?, 0)');
-        $st->execute([$gid, $uid, wx_ts()]);
+        $st->execute([$gid, $uid, time()]);
         return true;
     } catch (Throwable $e) {
         return false;

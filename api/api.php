@@ -10,6 +10,7 @@ if ($page == "") {
 	exit("参数为空!");
 }
 include "../config.php";
+require_once __DIR__ . "/../ui/time.php"; // 时区兜底：只在中国时区未配置时生效
 $user_zh = $_COOKIE["username"];
 $user_passid = $_COOKIE["passid"];
 if ($user_zh == "" || $user_passid == "") {
