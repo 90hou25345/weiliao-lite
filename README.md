@@ -9,10 +9,13 @@
 ![Deps](https://img.shields.io/badge/Composer%20%2F%20Redis%20%2F%20Docker-不需要-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
+> **不想折腾 git？** 直接到 [Releases](https://github.com/90hou25345/weiliao-lite/releases/latest) 下载 zip，
+> 解压后把文件全部传到虚拟主机根目录，导入 `install/schema.sql` 就能跑。
+
 | 项目状态 | 说明 |
 | --- | --- |
 | 可用性 | 演示站正在运行，代码与演示站一致 |
-| 版本 | 无正式版本号，以提交记录为准 |
+| 版本 | v1.0.0（Release 附件是打包快照，最新代码以 main 分支为准） |
 | 压测 | 未做过并发压测，不建议当大站使用 |
 | 维护 | 不定期更新，issue 不保证及时回复 |
 
