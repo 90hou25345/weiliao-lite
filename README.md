@@ -106,6 +106,7 @@ $dbname     = "你的库名";      //数据库名
 5. **设权限**：`upload/`、`user/`、`ui/` 设为 755 且可写（面板里改权限或用 FTP 客户端）。
 6. **进后台**：访问 `https://你的域名/admin/`，用 `install/schema.sql` 里写入的初始管理员账号登录（如密码不对，用 phpMyAdmin 改 `admin` 表），随后在后台「支付配置」填自己的通道。
 7. **收尾**：删掉 `install/` 目录。
+8. **处理首页**：根目录的 `index.html` 是项目介绍页，`index.php` 才是聊天站首页。Apache/Nginx 默认先读 `index.html`，所以装完把 `index.html` 改名成 `about.html`（想留着介绍页）或直接删掉，访问域名才会直接进聊天站。
 
 > 虚拟主机一般跑不了安装向导的写文件步骤，所以方式是「手动导 SQL + 手写 config.php」，结果与向导完全一致。
 
